@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://github.com/tmux-revamped/tmux-weather-revamped/compare/v3.0.0...v3.0.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* meet the family's lint and test rules ([094a239](https://github.com/tmux-revamped/tmux-weather-revamped/commit/094a239572471cd9847161407415282d599f5936))
+
 # [3.0.0](https://github.com/tmux-revamped/tmux-weather-revamped/compare/v2.0.3...v3.0.0) (2026-11-19)
 
 

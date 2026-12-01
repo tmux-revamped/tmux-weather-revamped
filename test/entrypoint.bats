@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/server_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/server_helpers.bash"
@@ -167,4 +166,76 @@ esac'
   table=$(tmux list-keys -T prefix)
   run grep -c 'weather-revamped' <<<"${table}"
   [[ "${output}" == "0" ]]
+}
+
+@test "entrypoint - a value of several lines in every option the loader reads keeps apply working and turns the placeholder into its published option" {
+  # Arrange
+  local loaded loaded_names several=$'/ 8%\n/System/Volumes/VM 3%\n/x 1%'
+  loaded_names=$(sh -c '. "$1/lib/state.sh" && printf "%s\n" "${WEATHER_REVAMPED_SETTINGS}" | cut -f 1 && printf "%s\n" ${WEATHER_REVAMPED_LIVE:-}' sh "${ROOT}")
+  while IFS= read -r loaded; do
+    case "${loaded}" in
+    '' | *key* | render) continue ;;
+    *) tmux set-option -g "@weather_revamped_${loaded}" "${several}" ;;
+    esac
+  done <<<"${loaded_names}"
+  tmux set-option -g @weather_revamped_render options
+  tmux set-option -g status-right '#{weather} end'
+
+  # Act
+  tmux run-shell "'${ROOT}/weather-revamped.tmux' >'${BATS_TEST_TMPDIR:?}/apply.out' 2>&1; echo \$? >'${BATS_TEST_TMPDIR}/apply.code'"
+
+  # Assert
+  run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
+  [[ "${output}" == "0" ]]
+  run tmux show-option -gqv status-right
+  [[ "${output}" == '#{E:@weather_revamped_out_weather} end' ]]
+}
+
+@test "entrypoint - a stored alert of several lines leaves every stored field of its place in place" {
+  # Arrange
+  tmux set-option -g @weather_revamped_alert_London $'Storm\nwarning'
+  tmux set-option -g @weather_revamped_value_London '"temp_C":"18"'
+  tmux set-option -g @weather_revamped_value_London_ts 1000000
+  local script="${BATS_TEST_TMPDIR}/recall.sh"
+  printf '%s\n' "REVAMPED_LIB='${ROOT}/lib'" ". '${ROOT}/lib/weather.sh'" 'weather_revamped_place London' 'weather_revamped_recall' "printf '[%s][%s][%s]' \"\${WEATHER_REVAMPED_VALUE_TS}\" \"\${WEATHER_REVAMPED_ALERT}\" \"\${WEATHER_REVAMPED_VALUE}\"" >"${script}"
+
+  # Act
+  tmux run-shell "sh '${script}' >'${BATS_TEST_TMPDIR}/recall.out' 2>&1"
+
+  # Assert
+  run cat "${BATS_TEST_TMPDIR}/recall.out"
+  [[ "${output}" == $'[1000000][Storm\nwarning]["temp_C":"18"]' ]]
+}
+
+@test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {
+  # Arrange
+  tmux set-option -g status-right $'a\n#{weather} \\n\nb'
+
+  # Act
+  tmux run-shell "'${ROOT}/weather-revamped.tmux' >'${BATS_TEST_TMPDIR}/apply.out' 2>&1; echo \$? >'${BATS_TEST_TMPDIR}/apply.code'"
+
+  # Assert
+  run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
+  [[ "${output}" == "0" ]]
+  run tmux -u show-option -gqv status-right
+  [[ "${output}" == $'a\n'*$' \\n\nb' ]]
+  [[ "${output}" != *'#{weather}'* ]]
+}
+
+@test "entrypoint - a plan argument of several lines prints on one line and reaches tmux whole" {
+  # Arrange
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  local value=$'one\n"two" \\n' script="REVAMPED_LIB=\$1/lib; . \"\${REVAMPED_LIB}/weather.sh\"; WEATHER_REVAMPED_PLAN=; weather_revamped_emit set-option -g @several \"\$2\"; weather_revamped_lines; weather_revamped_json; weather_revamped_send; WEATHER_REVAMPED_PLAN=; weather_revamped_emit set-option -g @again \"\$2\"; weather_revamped_send_each"
+
+  # Act
+  TMUX="${TMUX_SOCKET},1,0" run "${shell[@]}" -c "${script}" sh "${ROOT}" "${value}"
+
+  # Assert
+  [[ "${lines[0]}" == 'set-option -g @several one\n"two" \\n' ]]
+  [[ "${lines[1]}" == '{"bindings":[["set-option","-g","@several","one\n\"two\" \\n"]]}' ]]
+  run tmux -u show-option -gqv @several
+  [[ "${output}" == "${value}" ]]
+  run tmux -u show-option -gqv @again
+  [[ "${output}" == "${value}" ]]
 }

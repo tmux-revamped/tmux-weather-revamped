@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/weather_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/weather_helpers.bash"
@@ -9,8 +8,8 @@ logged() {
 }
 
 other_owner() {
-  quiet sleep 'kept=$(grep -v "^@weather_revamped_ticker_pid	" "'"${FAKE}"'/vars" || :)
-printf "%s\n@weather_revamped_ticker_pid\tsomeone-else\n" "${kept}" | grep -v "^$" >"'"${FAKE}"'/vars.next"
+  quiet sleep "kept=\$(grep -v \"^@weather_revamped_ticker_pid	\" \"${FAKE}/vars\" || :)
+printf \"%s\\n@weather_revamped_ticker_pid\\tsomeone-else\\n\" \"\${kept}\" | grep -v \"^\$\" >\"${FAKE}"'/vars.next"
 mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
 }
 
@@ -66,7 +65,7 @@ settled() {
 @test "plan - the default key is left alone when something else holds it, and bound again when the binding is the plugin's own" {
   # Arrange
   printf 'bind-key    -T prefix M-w     display-message mine\n' >"${FAKE}/keys"
-  planned 'weather_revamped_plan; printf "[%s]\n" "${WEATHER_REVAMPED_SKIPPED}"; '
+  planned "weather_revamped_plan; printf \"[%s]\\n\" \"\${WEATHER_REVAMPED_SKIPPED}\"; "
   [[ "${output}" == "[M-w]" ]]
   printf 'bind-key -r -T prefix M-w     run-shell "/old/bin/weather-revamped popup"\n' >"${FAKE}/keys"
 

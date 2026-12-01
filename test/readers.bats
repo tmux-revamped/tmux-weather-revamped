@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/weather_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/weather_helpers.bash"
@@ -26,7 +25,7 @@ pairs() {
 "temp_C" : "18", "weatherDesc":[{"value":"Sunny"}], "weatherCode":"113"}]}'
 
   # Act
-  lib_run weather 'printf "%s\n" "${BODY}" | weather_revamped_compact'
+  lib_run weather "printf \"%s\\n\" \"\${BODY}\" | weather_revamped_compact"
 
   # Assert
   [[ "${output}" == '"FeelsLikeC":"16","temp_C":"18","value":"Sunny"' ]]
@@ -293,7 +292,7 @@ pairs() {
   full_answer
 
   # Act
-  lib_run weather "${RECALLED}"'weather_revamped_fetch; weather_revamped_read; for name in weather feels_like humidity pressure precip rain_chance uv dew_point moon sunrise sunset forecast today_high today_low tomorrow_high tomorrow_low; do weather_revamped_value "${name}"; printf "[%s]" "${WEATHER_REVAMPED_OUT}"; done'
+  lib_run weather "${RECALLED}weather_revamped_fetch; weather_revamped_read; for name in weather feels_like humidity pressure precip rain_chance uv dew_point moon sunrise sunset forecast today_high today_low tomorrow_high tomorrow_low; do weather_revamped_value \"\${name}\"; printf \"[%s]\" \"\${WEATHER_REVAMPED_OUT}\"; done"
 
   # Assert
   [[ "${output}" == $'[Clear +10\xc2\xb0C][9][87][986][0.0][41][0][7][Waxing Gibbous][07:24 AM][04:07 PM][7-10][12][9][10][7]' ]]
@@ -397,7 +396,7 @@ pairs() {
   option fetch_minutes soon
 
   # Act
-  lib_run weather 'weather_revamped_load; weather_revamped_limit; printf "%s" "${WEATHER_REVAMPED_LIMIT}"'
+  lib_run weather "weather_revamped_load; weather_revamped_limit; printf \"%s\" \"\${WEATHER_REVAMPED_LIMIT}\""
 
   # Assert
   [[ "${output}" == "900" ]]
@@ -405,7 +404,7 @@ pairs() {
 
 @test "readers - the fetch interval is read in minutes, and zero, a leading zero and nothing do not break it" {
   # Arrange
-  local script='weather_revamped_load; for value in 30 0 08 ""; do WEATHER_REVAMPED_S_fetch_minutes="${value}"; weather_revamped_limit; printf "[%s]" "${WEATHER_REVAMPED_LIMIT}"; done'
+  local script="weather_revamped_load; for value in 30 0 08 \"\"; do WEATHER_REVAMPED_S_fetch_minutes=\"\${value}\"; weather_revamped_limit; printf \"[%s]\" \"\${WEATHER_REVAMPED_LIMIT}\"; done"
 
   # Act
   lib_run weather "${script}"
@@ -416,7 +415,7 @@ pairs() {
 
 @test "readers - a fetch interval of zero is noted as unknown" {
   # Arrange
-  local script='weather_revamped_load; for value in 0 00 15; do WEATHER_REVAMPED_S_fetch_minutes="${value}"; weather_revamped_settle; printf "[%s]" "${WEATHER_REVAMPED_ODD}"; done'
+  local script="weather_revamped_load; for value in 0 00 15; do WEATHER_REVAMPED_S_fetch_minutes=\"\${value}\"; weather_revamped_settle; printf \"[%s]\" \"\${WEATHER_REVAMPED_ODD}\"; done"
 
   # Act
   lib_run weather "${script}"

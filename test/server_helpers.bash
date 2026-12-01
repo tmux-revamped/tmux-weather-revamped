@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/tmux_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/tmux_helpers.bash"
@@ -58,7 +57,7 @@ stand_in() {
 }
 
 weather() {
-  cp -f "${BATS_TEST_DIRNAME}/fixtures/wttr-london.j1.json" "${BATS_TEST_TMPDIR}/answer"
+  cp -f "${BATS_TEST_DIRNAME}/fixtures/wttr-london.j1.json" "${BATS_TEST_TMPDIR:?}/answer"
   stand_in curl 'printf "%s\n" "$*" >>"'"${BATS_TEST_TMPDIR}"'/fetched"
 cat "'"${BATS_TEST_TMPDIR}"'/answer"'
 }

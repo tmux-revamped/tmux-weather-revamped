@@ -3,19 +3,19 @@
 [ -n "${WEATHER_REVAMPED_WEATHER_LOADED:-}" ] && return 0
 WEATHER_REVAMPED_WEATHER_LOADED=1
 
-# shellcheck source=SCRIPTDIR/state.sh
+# shellcheck source=SCRIPTDIR/../lib/state.sh
 . "${REVAMPED_LIB:?}/state.sh"
-# shellcheck source=SCRIPTDIR/platform.sh
+# shellcheck source=SCRIPTDIR/../lib/platform.sh
 . "${REVAMPED_LIB}/platform.sh"
-# shellcheck source=SCRIPTDIR/command.sh
+# shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB}/command.sh"
-# shellcheck source=SCRIPTDIR/cache.sh
+# shellcheck source=SCRIPTDIR/../lib/cache.sh
 . "${REVAMPED_LIB}/cache.sh"
-# shellcheck source=SCRIPTDIR/publish.sh
+# shellcheck source=SCRIPTDIR/../lib/publish.sh
 . "${REVAMPED_LIB}/publish.sh"
-# shellcheck source=SCRIPTDIR/ticker.sh
+# shellcheck source=SCRIPTDIR/../lib/ticker.sh
 . "${REVAMPED_LIB}/ticker.sh"
-# shellcheck source=SCRIPTDIR/notify.sh
+# shellcheck source=SCRIPTDIR/../lib/notify.sh
 . "${REVAMPED_LIB}/notify.sh"
 
 weather_revamped_format() {
@@ -23,26 +23,18 @@ weather_revamped_format() {
 }
 
 weather_revamped_resolve() {
-  env | WEATHER_REVAMPED_ROWS="${WEATHER_REVAMPED_SETTINGS}" WEATHER_REVAMPED_VALUES="$1" awk -v live="${WEATHER_REVAMPED_LIVE}" '
+  weather_revamped_resolve_rows="${WEATHER_REVAMPED_SETTINGS}" weather_revamped_resolve_values="$1" awk -v live="${WEATHER_REVAMPED_LIVE}" "${REVAMPED_TMUX_CODEC}"'
     BEGIN {
-      count = split(ENVIRON["WEATHER_REVAMPED_ROWS"], rows, "\n")
-      split(ENVIRON["WEATHER_REVAMPED_VALUES"], given, "\t")
+      count = split(ENVIRON["weather_revamped_resolve_rows"], rows, "\n")
+      split(ENVIRON["weather_revamped_resolve_values"], given, "\t")
       for (i = 1; i <= count; i++) {
         at = index(rows[i], "\t")
         if (at == 0) { at = length(rows[i]) + 1 }
         name[i] = substr(rows[i], 1, at - 1)
-        value[i] = (given[i] != "") ? given[i] : substr(rows[i], at + 1)
-        want["WEATHER_REVAMPED_" toupper(name[i])] = i
+        value[i] = (given[i] != "") ? given[i] : revamped_encode(substr(rows[i], at + 1))
+        key = "WEATHER_REVAMPED_" toupper(name[i])
+        if (key in ENVIRON) { value[i] = revamped_encode(ENVIRON[key]) }
       }
-    }
-    {
-      at = index($0, "=")
-      key = substr($0, 1, at - 1)
-      if (key in want) {
-        value[want[key]] = substr($0, at + 1)
-      }
-    }
-    END {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       extra = split(live, state, " ")
       for (i = 1; i <= extra; i++) { print state[i] "\t" given[count + i] }
@@ -51,13 +43,12 @@ weather_revamped_resolve() {
 }
 
 weather_revamped_load() {
-  weather_revamped_load_format=$(weather_revamped_format)
-  weather_revamped_load_live=$(tmux display-message -p "${weather_revamped_load_format}" 2>/dev/null) || weather_revamped_load_live=""
-  weather_revamped_load_values=$(weather_revamped_resolve "${weather_revamped_load_live}")
+  weather_revamped_load_format=$(weather_revamped_format) || return
+  weather_revamped_load_live=$(revamped_tmux_fields "${weather_revamped_load_format}") || return
+  weather_revamped_load_values=$(weather_revamped_resolve "${weather_revamped_load_live}") || return
   while IFS='	' read -r weather_revamped_load_name weather_revamped_load_value; do
-    IFS= read -r "WEATHER_REVAMPED_S_${weather_revamped_load_name}" <<EOF
-${weather_revamped_load_value}
-EOF
+    revamped_tmux_decode "${weather_revamped_load_value}" || return
+    eval "WEATHER_REVAMPED_S_${weather_revamped_load_name}=\${REVAMPED_TMUX_VALUE}"
   done <<EOF
 ${weather_revamped_load_values}
 EOF
@@ -88,7 +79,8 @@ weather_revamped_emit() {
     *\;) weather_revamped_emit_arg="${weather_revamped_emit_arg%;}\\;" ;;
     *) ;;
     esac
-    WEATHER_REVAMPED_PLAN="${WEATHER_REVAMPED_PLAN}${weather_revamped_emit_arg:-${WEATHER_REVAMPED_EMPTY}}
+    revamped_tmux_word "${weather_revamped_emit_arg}"
+    WEATHER_REVAMPED_PLAN="${WEATHER_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE:-${WEATHER_REVAMPED_EMPTY}}
 "
   done
   WEATHER_REVAMPED_PLAN="${WEATHER_REVAMPED_PLAN}
@@ -110,7 +102,8 @@ weather_revamped_send() {
     [ -z "${weather_revamped_send_sep}" ] || set -- "$@" "${weather_revamped_send_sep}"
     weather_revamped_send_sep=""
     [ "${weather_revamped_send_line}" != "${WEATHER_REVAMPED_EMPTY}" ] || weather_revamped_send_line=""
-    set -- "$@" "${weather_revamped_send_line}"
+    revamped_tmux_unword "${weather_revamped_send_line}" || return
+    set -- "$@" "${REVAMPED_TMUX_VALUE}"
   done <<PLAN
 ${WEATHER_REVAMPED_PLAN}
 PLAN
@@ -124,7 +117,8 @@ weather_revamped_send_each() {
   while IFS= read -r weather_revamped_send_each_line; do
     if [ -n "${weather_revamped_send_each_line}" ]; then
       [ "${weather_revamped_send_each_line}" != "${WEATHER_REVAMPED_EMPTY}" ] || weather_revamped_send_each_line=""
-      set -- "$@" "${weather_revamped_send_each_line}"
+      revamped_tmux_unword "${weather_revamped_send_each_line}" || return
+      set -- "$@" "${REVAMPED_TMUX_VALUE}"
       continue
     fi
     [ "$#" -gt 0 ] || continue
@@ -142,22 +136,22 @@ weather_revamped_deliver() {
 }
 
 weather_revamped_lines() {
-  printf '%s' "${WEATHER_REVAMPED_PLAN}" | awk -v empty="${WEATHER_REVAMPED_EMPTY}" '$0 == empty { $0 = "\"\"" } $0 == "" && line != "" { print line; line = ""; next } $0 == "" { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
+  printf '%s' "${WEATHER_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" -v empty="${WEATHER_REVAMPED_EMPTY}" 'index($0, lines) == 1 { $0 = substr($0, length(lines) + 1) } $0 == empty { $0 = "\"\"" } $0 == "" && line != "" { print line; line = ""; next } $0 == "" { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
 }
 
 weather_revamped_json() {
-  printf '%s' "${WEATHER_REVAMPED_PLAN}" | awk -v empty="${WEATHER_REVAMPED_EMPTY}" '
-    function quote(s,    out, i, c) {
+  printf '%s' "${WEATHER_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" -v empty="${WEATHER_REVAMPED_EMPTY}" '
+    function quote(s, kept,    out, i, c) {
       out = ""
       for (i = 1; i <= length(s); i++) {
         c = substr(s, i, 1)
-        if (c == "\\") { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
+        if (c == "\\" && !kept) { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
       }
       return "\"" out "\""
     }
     /^$/ { if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" } args = ""; next }
     $0 == empty { $0 = "" }
-    { args = args (args == "" ? "" : ",") quote($0) }
+    { args = args (args == "" ? "" : ",") (index($0, lines) == 1 ? quote(substr($0, length(lines) + 1), 1) : quote($0, 0)) }
     END {
       if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" }
       print "{\"bindings\":[" rows "]}"
@@ -170,7 +164,7 @@ weather_revamped_bindings() {
 }
 
 weather_revamped_setting_name() {
-  weather_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_')
+  weather_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_') || return
   case " ${WEATHER_REVAMPED_NAMES} " in
   *" ${weather_revamped_setting_name_raw} "*) printf '%s\n' "${weather_revamped_setting_name_raw}" ;;
   *) printf '\n' ;;
@@ -194,7 +188,7 @@ weather_revamped_job_quote() {
 }
 
 weather_revamped_carried() {
-  weather_revamped_carried_set=$(env | sed -n 's/^WEATHER_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p')
+  weather_revamped_carried_set=$(env | sed -n 's/^WEATHER_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${weather_revamped_carried_set}" ] || return 0
   printf '%s\n' "${weather_revamped_carried_set}" | WEATHER_REVAMPED_WANTED="${WEATHER_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["WEATHER_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -217,13 +211,13 @@ weather_revamped_carried() {
 
 weather_revamped_tools() {
   weather_revamped_tools_path="${REVAMPED_LIB%/lib}/bin/weather-revamped"
-  WEATHER_REVAMPED_TOOL=$(weather_revamped_literal "${weather_revamped_tools_path}")
-  WEATHER_REVAMPED_JOB=$(weather_revamped_job_quote "${weather_revamped_tools_path}")
-  weather_revamped_tools_rows=$(weather_revamped_carried)
+  WEATHER_REVAMPED_TOOL=$(weather_revamped_literal "${weather_revamped_tools_path}") || return
+  WEATHER_REVAMPED_JOB=$(weather_revamped_job_quote "${weather_revamped_tools_path}") || return
+  weather_revamped_tools_rows=$(weather_revamped_carried) || return
   while IFS='	' read -r weather_revamped_tools_flag weather_revamped_tools_value; do
     [ -n "${weather_revamped_tools_flag}" ] || continue
-    WEATHER_REVAMPED_TOOL="${WEATHER_REVAMPED_TOOL} --${weather_revamped_tools_flag} $(weather_revamped_literal "${weather_revamped_tools_value}")"
-    WEATHER_REVAMPED_JOB="${WEATHER_REVAMPED_JOB} --${weather_revamped_tools_flag} $(weather_revamped_job_quote "${weather_revamped_tools_value}")"
+    WEATHER_REVAMPED_TOOL="${WEATHER_REVAMPED_TOOL} --${weather_revamped_tools_flag} $(weather_revamped_literal "${weather_revamped_tools_value}")" || return
+    WEATHER_REVAMPED_JOB="${WEATHER_REVAMPED_JOB} --${weather_revamped_tools_flag} $(weather_revamped_job_quote "${weather_revamped_tools_value}")" || return
   done <<EOF
 ${weather_revamped_tools_rows}
 EOF
@@ -363,39 +357,50 @@ weather_revamped_places() {
 
 weather_revamped_choose() {
   if [ -n "$1" ]; then
-    weather_revamped_place "$1"
+    weather_revamped_place "$1" || return
     return 0
   fi
   weather_revamped_places
   weather_revamped_place "${WEATHER_REVAMPED_PLACES%%;*}"
 }
 
-weather_revamped_recall_split() {
-  IFS= read -r WEATHER_REVAMPED_VALUE_TS || :
-  IFS= read -r WEATHER_REVAMPED_LOCK || :
-  IFS= read -r WEATHER_REVAMPED_LOCK_TS || :
-  IFS= read -r WEATHER_REVAMPED_OK_TS || :
-  IFS= read -r WEATHER_REVAMPED_PREVIOUS || :
-  IFS= read -r WEATHER_REVAMPED_ALERT || :
+weather_revamped_recall_take() {
+  revamped_tmux_decode "${weather_revamped_recall_rest%%	*}" || return
+  weather_revamped_recall_rest="${weather_revamped_recall_rest#*	}"
+}
+
+weather_revamped_recall_join() {
   IFS= read -r WEATHER_REVAMPED_VALUE || :
-  while IFS= read -r weather_revamped_recall_split_more; do
-    WEATHER_REVAMPED_VALUE="${WEATHER_REVAMPED_VALUE},${weather_revamped_recall_split_more}"
+  while IFS= read -r weather_revamped_recall_join_more; do
+    WEATHER_REVAMPED_VALUE="${WEATHER_REVAMPED_VALUE},${weather_revamped_recall_join_more}"
   done
+}
+
+weather_revamped_recall_split() {
+  weather_revamped_recall_rest="$1	"
+  weather_revamped_recall_take || return
+  WEATHER_REVAMPED_VALUE_TS="${REVAMPED_TMUX_VALUE}"
+  weather_revamped_recall_take || return
+  WEATHER_REVAMPED_LOCK="${REVAMPED_TMUX_VALUE}"
+  weather_revamped_recall_take || return
+  WEATHER_REVAMPED_LOCK_TS="${REVAMPED_TMUX_VALUE}"
+  weather_revamped_recall_take || return
+  WEATHER_REVAMPED_OK_TS="${REVAMPED_TMUX_VALUE}"
+  weather_revamped_recall_take || return
+  WEATHER_REVAMPED_PREVIOUS="${REVAMPED_TMUX_VALUE}"
+  weather_revamped_recall_take || return
+  WEATHER_REVAMPED_ALERT="${REVAMPED_TMUX_VALUE}"
+  weather_revamped_recall_take || return
+  weather_revamped_recall_join <<EOF
+${REVAMPED_TMUX_VALUE}
+EOF
 }
 
 weather_revamped_recall() {
   weather_revamped_recall_key="@weather_revamped_value_${WEATHER_REVAMPED_SLUG}"
-  weather_revamped_recall_format="#{${weather_revamped_recall_key}_ts}
-#{${weather_revamped_recall_key}_lock}
-#{${weather_revamped_recall_key}_lock_ts}
-#{@weather_revamped_${WEATHER_REVAMPED_SLUG}_ok_ts}
-#{@weather_revamped_${WEATHER_REVAMPED_SLUG}_pressure_prev}
-#{@weather_revamped_alert_${WEATHER_REVAMPED_SLUG}}
-#{${weather_revamped_recall_key}}"
-  weather_revamped_recall_raw=$(tmux display-message -p "${weather_revamped_recall_format}" 2>/dev/null) || weather_revamped_recall_raw=""
-  weather_revamped_recall_split <<EOF
-${weather_revamped_recall_raw}
-EOF
+  weather_revamped_recall_format="#{${weather_revamped_recall_key}_ts}	#{${weather_revamped_recall_key}_lock}	#{${weather_revamped_recall_key}_lock_ts}	#{@weather_revamped_${WEATHER_REVAMPED_SLUG}_ok_ts}	#{@weather_revamped_${WEATHER_REVAMPED_SLUG}_pressure_prev}	#{@weather_revamped_alert_${WEATHER_REVAMPED_SLUG}}	#{${weather_revamped_recall_key}}"
+  weather_revamped_recall_raw=$(revamped_tmux_fields "${weather_revamped_recall_format}") || return
+  weather_revamped_recall_split "${weather_revamped_recall_raw}"
 }
 
 weather_revamped_parse() {
@@ -515,7 +520,7 @@ weather_revamped_band() {
 weather_revamped_sky() {
   WEATHER_REVAMPED_SKY=""
   [ -n "${WEATHER_REVAMPED_R_temp}" ] || return 0
-  weather_revamped_sky_text=$(printf '%s\n' "${WEATHER_REVAMPED_R_condition}" | tr '[:upper:]' '[:lower:]')
+  weather_revamped_sky_text=$(printf '%s\n' "${WEATHER_REVAMPED_R_condition}" | tr '[:upper:]' '[:lower:]') || return
   case "${weather_revamped_sky_text}" in
   *thunder* | *storm*) WEATHER_REVAMPED_SKY=storm ;;
   *snow* | *sleet* | *blizzard* | *ice*) WEATHER_REVAMPED_SKY=snow ;;
@@ -560,7 +565,7 @@ weather_revamped_glyph() {
 weather_revamped_value_condition_icon() {
   WEATHER_REVAMPED_OUT=""
   [ "${WEATHER_REVAMPED_S_show_condition_icon}" != off ] || return 0
-  weather_revamped_sky
+  weather_revamped_sky || return
   case "${WEATHER_REVAMPED_SKY}" in
   storm)
     WEATHER_REVAMPED_OUT="${WEATHER_REVAMPED_S_storm_condition_icon}"
@@ -591,7 +596,7 @@ weather_revamped_value_condition_icon() {
 }
 
 weather_revamped_value_condition_tint() {
-  weather_revamped_sky
+  weather_revamped_sky || return
   case "${WEATHER_REVAMPED_SKY}" in
   storm) WEATHER_REVAMPED_OUT="${WEATHER_REVAMPED_S_storm_tint}" ;;
   snow) WEATHER_REVAMPED_OUT="${WEATHER_REVAMPED_S_snow_tint}" ;;
@@ -750,7 +755,7 @@ weather_revamped_value() {
 }
 
 weather_revamped_show() {
-  weather_revamped_value "$1"
+  weather_revamped_value "$1" || return
   [ -z "${WEATHER_REVAMPED_OUT}" ] || printf '%s\n' "${WEATHER_REVAMPED_OUT}"
 }
 
@@ -821,7 +826,6 @@ weather_revamped_fetch_alert() {
   WEATHER_REVAMPED_ALERT="${weather_revamped_fetch_alert_text}"
 }
 
-# shellcheck disable=SC2034
 weather_revamped_fetch() {
   WEATHER_REVAMPED_PLAN=""
   weather_revamped_now
@@ -863,10 +867,10 @@ weather_revamped_fresh() {
 }
 
 weather_revamped_status() {
-  weather_revamped_load
+  weather_revamped_load || return
   weather_revamped_now
   weather_revamped_limit
-  weather_revamped_choose "$2"
+  weather_revamped_choose "$2" || return
   weather_revamped_recall
   if weather_revamped_stale && ! weather_revamped_locked; then
     revamped_cache_refresh_if_stale "value_${WEATHER_REVAMPED_SLUG}" "${WEATHER_REVAMPED_LIMIT}" weather_revamped_fetch || :
@@ -926,14 +930,14 @@ weather_revamped_daemon() {
 }
 
 weather_revamped_popup() {
-  weather_revamped_version
+  weather_revamped_version || return
   if ! weather_revamped_version_ge "${WEATHER_REVAMPED_TMUX}" "${WEATHER_REVAMPED_POPUP_SINCE}"; then
     weather_revamped_say "the popup needs tmux ${WEATHER_REVAMPED_POPUP_SINCE} or later"
     return 0
   fi
-  weather_revamped_tools
+  weather_revamped_tools || return
   weather_revamped_popup_card="${WEATHER_REVAMPED_TOOL} card"
-  [ -z "$1" ] || weather_revamped_popup_card="${weather_revamped_popup_card} $(weather_revamped_literal "$1")"
+  [ -z "$1" ] || weather_revamped_popup_card="${weather_revamped_popup_card} $(weather_revamped_literal "$1")" || return
   tmux display-popup -E -w "${WEATHER_REVAMPED_POPUP_WIDTH}" -h "${WEATHER_REVAMPED_POPUP_HEIGHT}" "${weather_revamped_popup_card}; printf '\\nPress Enter to close. '; read -r weather_revamped_wait" 2>/dev/null || :
 }
 
@@ -989,35 +993,35 @@ weather_revamped_plan_status() {
     weather_revamped_plan_status_now=$(tmux show-option -gqv "${weather_revamped_plan_status_option}" 2>/dev/null) || weather_revamped_plan_status_now=""
     weather_revamped_plan_status_all="${weather_revamped_plan_status_all} ${weather_revamped_plan_status_now}"
     case "${weather_revamped_plan_status_now}" in
-    *"#{weather"*"}"*) weather_revamped_plan_status_new=$(weather_revamped_replaced "${weather_revamped_plan_status_now}") ;;
+    *"#{weather"*"}"*) weather_revamped_plan_status_new=$(weather_revamped_replaced "${weather_revamped_plan_status_now}") || return ;;
     *) continue ;;
     esac
     [ "${weather_revamped_plan_status_new}" != "${weather_revamped_plan_status_now}" ] || continue
     weather_revamped_emit set-option -gq "${weather_revamped_plan_status_option}" "${weather_revamped_plan_status_new}"
   done
-  weather_revamped_plan_status_used=$(weather_revamped_used "${weather_revamped_plan_status_all}")
+  weather_revamped_plan_status_used=$(weather_revamped_used "${weather_revamped_plan_status_all}") || return
   [ "${weather_revamped_plan_status_used}" = "${WEATHER_REVAMPED_S_published}" ] || weather_revamped_emit set-option -gq @weather_revamped_published "${weather_revamped_plan_status_used}"
   WEATHER_REVAMPED_S_published="${weather_revamped_plan_status_used}"
 }
 
 weather_revamped_plan() {
-  weather_revamped_load
-  weather_revamped_version
+  weather_revamped_load || return
+  weather_revamped_version || return
   WEATHER_REVAMPED_NOTES=0
   ! weather_revamped_version_ge "${WEATHER_REVAMPED_TMUX}" "${WEATHER_REVAMPED_NOTES_SINCE}" || WEATHER_REVAMPED_NOTES=1
-  weather_revamped_tools
-  WEATHER_REVAMPED_KEYS=$(weather_revamped_held)
+  weather_revamped_tools || return
+  WEATHER_REVAMPED_KEYS=$(weather_revamped_held) || return
   WEATHER_REVAMPED_PLAN="" WEATHER_REVAMPED_SKIPPED=""
   weather_revamped_plan_keys
   weather_revamped_plan_status
 }
 
 weather_revamped_apply() {
-  weather_revamped_plan
+  weather_revamped_plan || return
   weather_revamped_apply_status=0
   weather_revamped_deliver || weather_revamped_apply_status=1
   if [ "${WEATHER_REVAMPED_S_render}" = options ]; then
-    revamped_ticker_start "${REVAMPED_LIB%/lib}/bin/weather-revamped"
+    revamped_ticker_start "${REVAMPED_LIB%/lib}/bin/weather-revamped" || return
   else
     tmux set-option -gqu @weather_revamped_ticker_pid 2>/dev/null || :
   fi

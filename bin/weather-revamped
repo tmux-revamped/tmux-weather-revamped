@@ -1,11 +1,11 @@
 #!/bin/sh
 [ -n "${ZSH_VERSION:-}" ] && emulate sh
-set -eu
+set -u
 
 weather_revamped_self="$0"
 case "${weather_revamped_self}" in
 */*) ;;
-*) weather_revamped_self="$(command -v -- "${weather_revamped_self}")" ;;
+*) weather_revamped_self="$(command -v -- "${weather_revamped_self}")" || exit ;;
 esac
 weather_revamped_lib="$(cd "${weather_revamped_self%/*}/../lib" && pwd)" || exit 1
 
@@ -18,30 +18,30 @@ done
 
 REVAMPED_LIB="${weather_revamped_lib}"
 # shellcheck source=SCRIPTDIR/../lib/core.sh
-. "${REVAMPED_LIB}/core.sh"
+. "${REVAMPED_LIB}/core.sh" || exit
+# shellcheck source=SCRIPTDIR/../lib/state.sh
+. "${REVAMPED_LIB}/state.sh" || exit
 # shellcheck source=SCRIPTDIR/../lib/weather.sh
-. "${REVAMPED_LIB}/weather.sh"
+. "${REVAMPED_LIB}/weather.sh" || exit
 
 weather_revamped_interface() {
-  # shellcheck disable=SC2034
   REVAMPED_UI_NAME=weather-revamped REVAMPED_UI_VERSION="${WEATHER_REVAMPED_VERSION}" REVAMPED_UI_TAGLINE="weather from wttr.in in the status bar"
   if [ -n "${WEATHER_REVAMPED_ACCENT:-}" ]; then
-    # shellcheck disable=SC2034
     REVAMPED_UI_ACCENT_CHOICE="${WEATHER_REVAMPED_ACCENT}" REVAMPED_UI_ACCENT_NAME=WEATHER_REVAMPED_ACCENT
   fi
   # shellcheck source=SCRIPTDIR/../lib/cli.sh
-  . "${REVAMPED_LIB}/cli.sh"
+  . "${REVAMPED_LIB}/cli.sh" || return
   # shellcheck source=SCRIPTDIR/../lib/doctor.sh
   . "${REVAMPED_LIB}/doctor.sh"
 }
 
 weather_revamped_usage() {
-  weather_revamped_interface
+  weather_revamped_interface || return
   revamped_cli_usage_error "$1"
 }
 
 weather_revamped_bad() {
-  weather_revamped_interface
+  weather_revamped_interface || return
   revamped_cli_die "$1"
 }
 
@@ -214,10 +214,10 @@ weather_revamped_since() {
 }
 
 weather_revamped_recollect() {
-  weather_revamped_load
+  weather_revamped_load || return
   weather_revamped_now
   weather_revamped_limit
-  weather_revamped_choose "$1"
+  weather_revamped_choose "$1" || return
   weather_revamped_recall
   weather_revamped_label
 }
@@ -226,13 +226,13 @@ weather_revamped_doctor_curl() {
   weather_revamped_doctor_curl_note=""
   if revamped_has_command curl; then
     weather_revamped_doctor_curl_raw=$(curl --version 2>/dev/null) || weather_revamped_doctor_curl_raw=""
-    weather_revamped_doctor_curl_note=$(revamped_doctor_version "${weather_revamped_doctor_curl_raw}")
+    weather_revamped_doctor_curl_note=$(revamped_doctor_version "${weather_revamped_doctor_curl_raw}") || return
   fi
   revamped_doctor_required curl "it fetches the weather: brew install curl, or apt install curl" "${weather_revamped_doctor_curl_note}"
 }
 
 weather_revamped_doctor_reading() {
-  weather_revamped_choose ""
+  weather_revamped_choose "" || return
   weather_revamped_recall
   weather_revamped_label
   weather_revamped_now
@@ -261,31 +261,31 @@ weather_revamped_doctor_keys() {
 }
 
 weather_revamped_doctor() {
-  weather_revamped_plan
+  weather_revamped_plan || return
   revamped_doctor_tmux
-  weather_revamped_doctor_curl
-  weather_revamped_doctor_reading
+  weather_revamped_doctor_curl || return
+  weather_revamped_doctor_reading || return
   weather_revamped_doctor_settings
   revamped_doctor_notifier
   weather_revamped_doctor_keys
-  revamped_doctor_gum
-  revamped_doctor_core_tools awk sed tr date
-  revamped_doctor_finish
+  revamped_doctor_gum || return
+  revamped_doctor_core_tools awk sed tr date || return
+  revamped_doctor_finish || return
   [ "${REVAMPED_DOCTOR_MISSING}" -eq 0 ] || exit 1
 }
 
 weather_revamped_list() {
-  weather_revamped_plan
+  weather_revamped_plan || return
   if [ -n "${weather_revamped_json}" ]; then
-    weather_revamped_json
+    weather_revamped_json || return
     return 0
   fi
   weather_revamped_lines
 }
 
 weather_revamped_apply_command() {
-  weather_revamped_apply
-  weather_revamped_apply_command_sent=$(weather_revamped_bindings)
+  weather_revamped_apply || return 1
+  weather_revamped_apply_command_sent=$(weather_revamped_bindings) || return
   case "${weather_revamped_apply_command_sent}" in
   1) printf 'Applied. 1 key is bound.\n' ;;
   *) printf 'Applied. %s keys are bound.\n' "${weather_revamped_apply_command_sent}" ;;
@@ -293,10 +293,10 @@ weather_revamped_apply_command() {
 }
 
 weather_revamped_refresh_command() {
-  weather_revamped_recollect "$1"
-  weather_revamped_fetch
-  [ "${WEATHER_REVAMPED_STORED}" = 1 ] || weather_revamped_bad "no tmux server is running, so the reading has nowhere to go"
-  [ -n "${WEATHER_REVAMPED_FETCHED}" ] || weather_revamped_bad "wttr.in gave no reading for ${WEATHER_REVAMPED_LABEL}, so the last one stays"
+  weather_revamped_recollect "$1" || return
+  weather_revamped_fetch || return
+  [ "${WEATHER_REVAMPED_STORED}" = 1 ] || weather_revamped_bad "no tmux server is running, so the reading has nowhere to go" || return
+  [ -n "${WEATHER_REVAMPED_FETCHED}" ] || weather_revamped_bad "wttr.in gave no reading for ${WEATHER_REVAMPED_LABEL}, so the last one stays" || return
   weather_revamped_read
   weather_revamped_line
   printf 'Refreshed. wttr.in says %s for %s.\n' "${WEATHER_REVAMPED_LINE}" "${WEATHER_REVAMPED_LABEL}"
@@ -332,19 +332,19 @@ weather_revamped_card_rows() {
 }
 
 weather_revamped_card() {
-  weather_revamped_recollect "$1"
-  weather_revamped_fresh
+  weather_revamped_recollect "$1" || return
+  weather_revamped_fresh || return
   weather_revamped_read
   weather_revamped_card_rows
   weather_revamped_since
   weather_revamped_card_closing="Read. wttr.in has given no reading for ${WEATHER_REVAMPED_LABEL} yet."
   [ -z "${WEATHER_REVAMPED_VALUE}" ] || weather_revamped_card_closing="Read. wttr.in answered ${WEATHER_REVAMPED_SINCE:-at an unknown time}."
   if revamped_ui_out; then
-    printf 'Reading\tValue\n%s' "${WEATHER_REVAMPED_CARD}" | revamped_ui_table
-    revamped_ui_done "${weather_revamped_card_closing}"
+    printf 'Reading\tValue\n%s' "${WEATHER_REVAMPED_CARD}" | revamped_ui_table || return
+    revamped_ui_done "${weather_revamped_card_closing}" || return
     return 0
   fi
-  printf '%s' "${WEATHER_REVAMPED_CARD}" | awk -F '\t' '{ printf "%-18s %s\n", $1, $2 }'
+  printf '%s' "${WEATHER_REVAMPED_CARD}" | awk -F '\t' '{ printf "%-18s %s\n", $1, $2 }' || return
   printf '%s\n' "${weather_revamped_card_closing}"
 }
 
@@ -356,21 +356,19 @@ weather_revamped_status_command() {
 }
 
 weather_revamped_status_refused() {
-  [ -n "$1" ] || weather_revamped_usage "no placeholder given"
+  [ -n "$1" ] || weather_revamped_usage "no placeholder given" || return
   weather_revamped_bad "status must be a placeholder name such as weather, temp or wind, listed by weather-revamped help, got: $1"
 }
 
 weather_revamped_daemon_command() {
-  set +e
   weather_revamped_daemon
   weather_revamped_daemon_command_ended=$?
-  set -e
   [ "${weather_revamped_daemon_command_ended}" -ne 0 ] || exec "${weather_revamped_self}" daemon
 }
 
 weather_revamped_start_menu() {
-  revamped_cli_require_terminal
-  weather_revamped_start_menu_choice=$(revamped_cli_menu "Show the weather now" "List the bindings" "Apply them now" "Check this machine" "Help")
+  revamped_cli_require_terminal || return
+  weather_revamped_start_menu_choice=$(revamped_cli_menu "Show the weather now" "List the bindings" "Apply them now" "Check this machine" "Help") || exit
   case "${weather_revamped_start_menu_choice}" in
   "Show the weather now") weather_revamped_card "" ;;
   "List the bindings") weather_revamped_list ;;
@@ -395,18 +393,18 @@ weather_revamped_dispatch() {
 
 weather_revamped_known() {
   [ "$1" != --theme ] || return 0
-  weather_revamped_known_name=$(weather_revamped_setting_name "$1")
+  weather_revamped_known_name=$(weather_revamped_setting_name "$1") || return
   [ -n "${weather_revamped_known_name}" ] || weather_revamped_usage "unknown option '$1'"
 }
 
 weather_revamped_set() {
-  weather_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]')
+  weather_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]') || return
   export "WEATHER_REVAMPED_${weather_revamped_set_upper}=$2"
 }
 
 weather_revamped_option() {
-  weather_revamped_option_name=$(weather_revamped_setting_name "$1")
-  [ -n "${weather_revamped_option_name}" ] || weather_revamped_usage "unknown option '$1'"
+  weather_revamped_option_name=$(weather_revamped_setting_name "$1") || return
+  [ -n "${weather_revamped_option_name}" ] || weather_revamped_usage "unknown option '$1'" || return
   weather_revamped_set "${weather_revamped_option_name}" "$2"
 }
 
@@ -418,18 +416,18 @@ weather_revamped_check_switch() {
 }
 
 weather_revamped_check_numbers() {
-  weather_revamped_check_numbers_bad=$(env | awk -F '=' '$1 ~ /^WEATHER_REVAMPED_(INTERVAL|FETCH_MINUTES|UMBRELLA_THRESHOLD|PRESSURE_DELTA|TEMP_WIDTH)$/ { value = substr($0, length($1) + 2); if (value != "" && value !~ /^[0-9]+$/) { name = tolower(substr($1, 18)); gsub(/_/, "-", name); if (bad == "") { bad = name "=" value } } } END { if (bad != "") { print bad } }')
+  weather_revamped_check_numbers_bad=$(env | awk -F '=' '$1 ~ /^WEATHER_REVAMPED_(INTERVAL|FETCH_MINUTES|UMBRELLA_THRESHOLD|PRESSURE_DELTA|TEMP_WIDTH)$/ { value = substr($0, length($1) + 2); if (value != "" && value !~ /^[0-9]+$/) { name = tolower(substr($1, 18)); gsub(/_/, "-", name); if (bad == "") { bad = name "=" value } } } END { if (bad != "") { print bad } }') || return
   [ -z "${weather_revamped_check_numbers_bad}" ] || weather_revamped_bad "--${weather_revamped_check_numbers_bad%%=*} must be a whole number, got: ${weather_revamped_check_numbers_bad#*=}"
 }
 
 weather_revamped_check_choices() {
   case "${WEATHER_REVAMPED_UNITS-m}" in
   m | u | f | F | fahrenheit | Fahrenheit | imperial) : ;;
-  *) weather_revamped_bad "--units must be m, u, f, fahrenheit or imperial, got: ${WEATHER_REVAMPED_UNITS}" ;;
+  *) weather_revamped_bad "--units must be m, u, f, fahrenheit or imperial, got: ${WEATHER_REVAMPED_UNITS}" || return ;;
   esac
   case "${WEATHER_REVAMPED_NOTIFY-0}" in
   0 | 1) : ;;
-  *) weather_revamped_bad "--notify must be 0 or 1, got: ${WEATHER_REVAMPED_NOTIFY}" ;;
+  *) weather_revamped_bad "--notify must be 0 or 1, got: ${WEATHER_REVAMPED_NOTIFY}" || return ;;
   esac
   case "${WEATHER_REVAMPED_RENDER-jobs}" in
   jobs | options) return 0 ;;
@@ -445,12 +443,12 @@ weather_revamped_check_fetch() {
 }
 
 weather_revamped_check() {
-  weather_revamped_check_numbers
-  weather_revamped_check_fetch
-  weather_revamped_check_switch hide-units "${WEATHER_REVAMPED_HIDE_UNITS-off}"
-  weather_revamped_check_switch alerts "${WEATHER_REVAMPED_ALERTS-off}"
-  weather_revamped_check_switch show-condition-icon "${WEATHER_REVAMPED_SHOW_CONDITION_ICON-on}"
-  weather_revamped_check_switch fixed-width "${WEATHER_REVAMPED_FIXED_WIDTH-off}"
+  weather_revamped_check_numbers || return
+  weather_revamped_check_fetch || return
+  weather_revamped_check_switch hide-units "${WEATHER_REVAMPED_HIDE_UNITS-off}" || return
+  weather_revamped_check_switch alerts "${WEATHER_REVAMPED_ALERTS-off}" || return
+  weather_revamped_check_switch show-condition-icon "${WEATHER_REVAMPED_SHOW_CONDITION_ICON-on}" || return
+  weather_revamped_check_switch fixed-width "${WEATHER_REVAMPED_FIXED_WIDTH-off}" || return
   weather_revamped_check_choices
 }
 
@@ -466,38 +464,38 @@ weather_revamped_main() {
     0:--json) weather_revamped_json=1 ;;
     0:-h | 0:-V | 0:--help | 0:--version) set -- "$@" "${weather_revamped_arg}" ;;
     0:--theme=*) weather_revamped_theme="${weather_revamped_arg#--theme=}" ;;
-    0:--*=*) weather_revamped_option "${weather_revamped_arg%%=*}" "${weather_revamped_arg#*=}" ;;
+    0:--*=*) weather_revamped_option "${weather_revamped_arg%%=*}" "${weather_revamped_arg#*=}" || return ;;
     0:--*)
-      weather_revamped_known "${weather_revamped_arg}"
-      [ "${weather_revamped_left}" -gt 0 ] || weather_revamped_usage "option '${weather_revamped_arg}' needs a value"
+      weather_revamped_known "${weather_revamped_arg}" || return
+      [ "${weather_revamped_left}" -gt 0 ] || weather_revamped_usage "option '${weather_revamped_arg}' needs a value" || return
       if [ "${weather_revamped_arg}" = --theme ]; then
         weather_revamped_theme="$1"
       else
-        weather_revamped_option "${weather_revamped_arg}" "$1"
+        weather_revamped_option "${weather_revamped_arg}" "$1" || return
       fi
       shift
       weather_revamped_left=$((weather_revamped_left - 1))
       ;;
-    0:-?*) weather_revamped_usage "unknown option '${weather_revamped_arg}'" ;;
+    0:-?*) weather_revamped_usage "unknown option '${weather_revamped_arg}'" || return ;;
     *) set -- "$@" "${weather_revamped_arg}" ;;
     esac
   done
-  weather_revamped_check
+  weather_revamped_check || return
   weather_revamped_run "${weather_revamped_theme}" "$@"
 }
 
 weather_revamped_run() {
   weather_revamped_run_theme="$1"
   shift
-  [ -z "${weather_revamped_json}" ] || [ "${1:-}" = list ] || weather_revamped_usage "option '--json' works only with list"
+  [ -z "${weather_revamped_json}" ] || [ "${1:-}" = list ] || weather_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) weather_revamped_apply ;;
   status) weather_revamped_status_command "${2:-}" "${3:-}" ;;
   popup) weather_revamped_popup "${2:-}" ;;
   daemon) weather_revamped_daemon_command ;;
   *)
-    weather_revamped_interface
-    revamped_cli_start "${weather_revamped_run_theme}"
+    weather_revamped_interface || return
+    revamped_cli_start "${weather_revamped_run_theme}" || return
     weather_revamped_dispatch "$@"
     ;;
   esac

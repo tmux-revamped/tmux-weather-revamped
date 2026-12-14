@@ -9,7 +9,8 @@ case "${weather_revamped_self}" in
 esac
 weather_revamped_lib="$(cd "${weather_revamped_self%/*}/../lib" && pwd)" || exit 1
 
-for weather_revamped_inherited in $(env | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(WEATHER_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
+weather_revamped_env=$(env) || exit 1
+for weather_revamped_inherited in $(printf '%s\n' "${weather_revamped_env}" | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(WEATHER_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
   case "${weather_revamped_inherited}" in
   REVAMPED_TEST_*) continue ;;
   *) unset "${weather_revamped_inherited}" ;;
@@ -416,7 +417,8 @@ weather_revamped_check_switch() {
 }
 
 weather_revamped_check_numbers() {
-  weather_revamped_check_numbers_bad=$(env | awk -F '=' '$1 ~ /^WEATHER_REVAMPED_(INTERVAL|FETCH_MINUTES|UMBRELLA_THRESHOLD|PRESSURE_DELTA|TEMP_WIDTH)$/ { value = substr($0, length($1) + 2); if (value != "" && value !~ /^[0-9]+$/) { name = tolower(substr($1, 18)); gsub(/_/, "-", name); if (bad == "") { bad = name "=" value } } } END { if (bad != "") { print bad } }') || return
+  weather_revamped_check_numbers_env=$(env) || weather_revamped_check_numbers_env=""
+  weather_revamped_check_numbers_bad=$(printf '%s\n' "${weather_revamped_check_numbers_env}" | awk -F '=' '$1 ~ /^WEATHER_REVAMPED_(INTERVAL|FETCH_MINUTES|UMBRELLA_THRESHOLD|PRESSURE_DELTA|TEMP_WIDTH)$/ { value = substr($0, length($1) + 2); if (value != "" && value !~ /^[0-9]+$/) { name = tolower(substr($1, 18)); gsub(/_/, "-", name); if (bad == "") { bad = name "=" value } } } END { if (bad != "") { print bad } }') || return
   [ -z "${weather_revamped_check_numbers_bad}" ] || weather_revamped_bad "--${weather_revamped_check_numbers_bad%%=*} must be a whole number, got: ${weather_revamped_check_numbers_bad#*=}"
 }
 

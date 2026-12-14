@@ -188,7 +188,8 @@ weather_revamped_job_quote() {
 }
 
 weather_revamped_carried() {
-  weather_revamped_carried_set=$(env | sed -n 's/^WEATHER_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
+  weather_revamped_carried_env=$(env) || weather_revamped_carried_env=""
+  weather_revamped_carried_set=$(printf '%s\n' "${weather_revamped_carried_env}" | sed -n 's/^WEATHER_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${weather_revamped_carried_set}" ] || return 0
   printf '%s\n' "${weather_revamped_carried_set}" | WEATHER_REVAMPED_WANTED="${WEATHER_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["WEATHER_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -224,7 +225,8 @@ EOF
 }
 
 weather_revamped_held() {
-  tmux list-keys -T prefix 2>/dev/null | awk '
+  weather_revamped_held_keys=$(tmux list-keys -T prefix 2>/dev/null) || weather_revamped_held_keys=""
+  printf '%s' "${weather_revamped_held_keys}" | awk '
     {
       at = 2
       if ($at == "-r") { at++ }
@@ -767,7 +769,7 @@ weather_revamped_address() {
 }
 
 weather_revamped_download() {
-  curl -s --max-time "${WEATHER_REVAMPED_TIMEOUT}" "$1" 2>/dev/null | tr -d '\000'
+  { curl -s --max-time "${WEATHER_REVAMPED_TIMEOUT}" "$1" 2>/dev/null || :; } | tr -d '\000'
 }
 
 weather_revamped_compact() {
@@ -815,7 +817,8 @@ weather_revamped_fetch_alert() {
   if [ -n "${WEATHER_REVAMPED_S_alert_url}" ]; then
     revamped_publish_replace ' ' '+' "${WEATHER_REVAMPED_PLACE}"
     revamped_publish_replace '{loc}' "${revamped_publish_replace_out}" "${WEATHER_REVAMPED_S_alert_url}"
-    weather_revamped_fetch_alert_text=$(weather_revamped_download "${revamped_publish_replace_out}" | weather_revamped_first_line) || weather_revamped_fetch_alert_text=""
+    weather_revamped_fetch_alert_raw=$(weather_revamped_download "${revamped_publish_replace_out}") || weather_revamped_fetch_alert_raw=""
+    weather_revamped_fetch_alert_text=$(printf '%s\n' "${weather_revamped_fetch_alert_raw}" | weather_revamped_first_line) || weather_revamped_fetch_alert_text=""
   fi
   WEATHER_REVAMPED_PLAN=""
   weather_revamped_emit set-option -gq "@weather_revamped_alert_${WEATHER_REVAMPED_SLUG}" "${weather_revamped_fetch_alert_text}"

@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-weather-revamped</h1>
 
-# tmux-weather-revamped
+<div align="center">
 
 <strong>wttr.in の天気を tmux のステータスバーに表示します。取得はバックグラウンドで行うので、ステータスラインは待たされません。</strong>
 
@@ -40,7 +40,7 @@ Partly cloudy +18°C
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 以降 | ファミリー共通の最低バージョン。ポップアップにも必要です |
 | curl | 任意のバージョン | すべての取得。10 秒で打ち切ります |
 | gum | 任意 | `weather-revamped` のメニュー、表、色。なくてもすべてのコマンドがプレーンテキストで動きます |
@@ -86,7 +86,7 @@ set -g status-right '#{weather_color}#{weather_condition_icon} #{weather_temp}#[
 ```
 
 | プレースホルダー | 出力 |
-|:------------|:-------|
+| :------------ | :------- |
 | `#{weather}` | 天気と気温。例 `Partly cloudy +18°C` |
 | `#{weather_temp}` | プラス記号なしの気温。例 `18°C` |
 | `#{weather_feels_like}` | 体感温度。例 `16` |
@@ -140,7 +140,7 @@ wttr.in は警報を返さないため、警報の行は自分で指定したア
 ### コマンド
 
 | コマンド | 内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `weather-revamped status NAME [PLACE]` | プレースホルダーを 1 つ出力します。名前は `weather_` を除いたもので、最初の 1 つは `weather` です |
 | `weather-revamped refresh [PLACE]` | 今すぐ取得し、wttr.in の応答を表示します |
 | `weather-revamped card [PLACE]` | すべての値を表で出力します |
@@ -156,7 +156,7 @@ wttr.in は警報を返さないため、警報の行は自分で指定したア
 ### 取得
 
 | オプション | 既定値 | 内容 |
-|:-------|:--------|:-------------|
+| :------- | :-------- | :------------- |
 | `@weather_revamped_location` | なし | 都市や場所。空にすると wttr.in が IP から判断します |
 | `@weather_revamped_locations` | なし | `;` で区切った場所。最初の場所がプレースホルダーに使われ、単一の場所の設定より優先されます |
 | `@weather_revamped_units` | `m` | `m` は摂氏と km/h、`u` は華氏と mph。`f`、`fahrenheit`、`imperial` は `u` として扱います |
@@ -169,7 +169,7 @@ wttr.in は警報を返さないため、警報の行は自分で指定したア
 ### 表示
 
 | オプション | 既定値 | 内容 |
-|:-------|:--------|:-------------|
+| :------- | :-------- | :------------- |
 | `@weather_revamped_hide_units` | `off` | `on` にすると `#{weather_temp}` から `C` や `F` を外します |
 | `@weather_revamped_fixed_width` | `off` | `on` にすると気温を 5 文字にそろえます |
 | `@weather_revamped_temp_width` | なし | 気温の幅。固定幅より優先されます |
@@ -190,7 +190,7 @@ wttr.in は警報を返さないため、警報の行は自分で指定したア
 ### 描画
 
 | オプション | 既定値 | 内容 |
-|:-------|:--------|:-------------|
+| :------- | :-------- | :------------- |
 | `@weather_revamped_render` | `jobs` | `options` にすると、各プレースホルダーはバックグラウンドプロセスが書き込む tmux オプションを読みます |
 | `@weather_revamped_interval` | `60` | そのプロセスのティックの間隔（秒） |
 
@@ -199,7 +199,7 @@ wttr.in は警報を返さないため、警報の行は自分で指定したア
 プラグインは状態を tmux オプションに保存し、一時ファイルは使いません。どれも設定ではありません。
 
 | オプション | 内容 |
-|:-------|:------|
+| :------- | :------ |
 | `@weather_revamped_value_<place>` | 1 つの場所の保存した値。`_ts`、`_lock`、`_lock_ts` は最後の試行と実行中の取得を表します |
 | `@weather_revamped_<place>_ok_ts` | 最後に応答があった時刻。`#{weather_stale_color}` が読みます |
 | `@weather_revamped_<place>_pressure_prev` | 前回取得した気圧。傾向の表示が読みます |
@@ -211,7 +211,7 @@ wttr.in は警報を返さないため、警報の行は自分で指定したア
 ## キーバインド
 
 | キー | 動作 | 既定値 |
-|:----|:-------|:--------|
+| :---- | :------- | :-------- |
 | `prefix + M-w` | すべての値を表示する予報ポップアップ。Enter で閉じます | 割り当て済み |
 | `@weather_revamped_refresh_key` | バックグラウンドですぐに取得します | 未割り当て |
 
@@ -297,19 +297,19 @@ wttr.in は警報を返さないため、警報の行は自分で指定したア
 プラグインは POSIX `sh` です。CI は下の各行ですべてのテストを実行します。
 
 | シェル | 状態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS の `/bin/sh` | 対応 |
 | `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
 
 | システム | 状態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で確認 |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で確認 |
 
 ## 開発
 
 | コマンド | 実行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | すべてのスクリプトに shfmt `-i 2` をかけます |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を、指摘ゼロで通します |
 | `make test` | システムの `sh` で bats のテスト |
@@ -336,7 +336,7 @@ macOS では、`brew bundle` を実行すると、これらのターゲットが
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |

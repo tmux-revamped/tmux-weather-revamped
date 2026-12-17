@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-weather-revamped</h1>
 
-# tmux-weather-revamped
+<div align="center">
 
 <strong>在 tmux 狀態列顯示來自 wttr.in 的天氣，在背景取得，狀態列從不等待。</strong>
 
@@ -40,7 +40,7 @@ Partly cloudy +18°C
 ### 前提條件
 
 | 工具 | 版本 | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 或以上 | 家族的最低版本，彈出視窗亦需要它 |
 | curl | 任何版本 | 每次取得，限時 10 秒 |
 | gum | 可選 | `weather-revamped` 的選單、表格及顏色；沒有它，所有命令都輸出純文字 |
@@ -86,7 +86,7 @@ set -g status-right '#{weather_color}#{weather_condition_icon} #{weather_temp}#[
 ```
 
 | 佔位符 | 輸出 |
-|:------------|:-------|
+| :------------ | :------- |
 | `#{weather}` | 天氣狀況和溫度，例如 `Partly cloudy +18°C` |
 | `#{weather_temp}` | 不帶加號的溫度，例如 `18°C` |
 | `#{weather_feels_like}` | 體感溫度，例如 `16` |
@@ -140,7 +140,7 @@ wttr.in 不提供警報，所以警報行來自你自行指定的地址。將 `@
 ### 命令
 
 | 命令 | 作用 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `weather-revamped status NAME [PLACE]` | 輸出一個佔位符，名稱不帶 `weather_`；第一個是 `weather` |
 | `weather-revamped refresh [PLACE]` | 即時取得，並說明 wttr.in 的回應 |
 | `weather-revamped card [PLACE]` | 以表格輸出全部讀數 |
@@ -156,7 +156,7 @@ wttr.in 不提供警報，所以警報行來自你自行指定的地址。將 `@
 ### 讀數
 
 | 選項 | 預設值 | 作用 |
-|:-------|:--------|:-------------|
+| :------- | :-------- | :------------- |
 | `@weather_revamped_location` | 無 | 城市或地點。留空時由 wttr.in 按 IP 定位 |
 | `@weather_revamped_locations` | 無 | 以 `;` 分隔的地點。第一個用於佔位符，並優先於單一地點的設定 |
 | `@weather_revamped_units` | `m` | `m` 表示攝氏度和 km/h，`u` 表示華氏度和 mph；`f`、`fahrenheit` 和 `imperial` 按 `u` 處理 |
@@ -169,7 +169,7 @@ wttr.in 不提供警報，所以警報行來自你自行指定的地址。將 `@
 ### 顯示
 
 | 選項 | 預設值 | 作用 |
-|:-------|:--------|:-------------|
+| :------- | :-------- | :------------- |
 | `@weather_revamped_hide_units` | `off` | `on` 表示移除 `#{weather_temp}` 中的 `C` 或 `F` |
 | `@weather_revamped_fixed_width` | `off` | `on` 表示把溫度補齊至五個字元 |
 | `@weather_revamped_temp_width` | 無 | 溫度的闊度，優先於固定闊度 |
@@ -190,7 +190,7 @@ wttr.in 不提供警報，所以警報行來自你自行指定的地址。將 `@
 ### 繪製
 
 | 選項 | 預設值 | 作用 |
-|:-------|:--------|:-------------|
+| :------- | :-------- | :------------- |
 | `@weather_revamped_render` | `jobs` | `options` 表示每個佔位符讀取由背景程序寫入的 tmux 選項 |
 | `@weather_revamped_interval` | `60` | 該程序兩個週期之間的秒數 |
 
@@ -199,7 +199,7 @@ wttr.in 不提供警報，所以警報行來自你自行指定的地址。將 `@
 插件把狀態儲存在 tmux 選項內，不使用暫存檔。它們都不是設定項目。
 
 | 選項 | 內容 |
-|:-------|:------|
+| :------- | :------ |
 | `@weather_revamped_value_<place>` | 一個地點已儲存的讀數，`_ts`、`_lock` 和 `_lock_ts` 記錄最後一次嘗試和正在進行的取得 |
 | `@weather_revamped_<place>_ok_ts` | 最後一次回應的時間，由 `#{weather_stale_color}` 讀取 |
 | `@weather_revamped_<place>_pressure_prev` | 上一次取得的氣壓，由趨勢讀取 |
@@ -211,7 +211,7 @@ wttr.in 不提供警報，所以警報行來自你自行指定的地址。將 `@
 ## 按鍵綁定
 
 | 按鍵 | 動作 | 預設值 |
-|:----|:-------|:--------|
+| :---- | :------- | :-------- |
 | `prefix + M-w` | 顯示全部讀數的預報彈出視窗；按 Enter 關閉 | 已綁定 |
 | `@weather_revamped_refresh_key` | 即時在背景取得 | 未綁定 |
 
@@ -297,19 +297,19 @@ wttr.in 不提供警報，所以警報行來自你自行指定的地址。將 `@
 插件是 POSIX `sh`。CI 在下列每一行上執行全部測試。
 
 | Shell | 狀態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS 上的 `/bin/sh` | 支援 |
 | `bash` 3.2 和 5.x、系統內建的 `zsh` 和 Homebrew 的 `zsh` | 支援 |
 
 | 系統 | 狀態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用內建的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 開發
 
 | 指令 | 執行內容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | 對每個腳本執行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零警告 |
 | `make test` | 在系統 `sh` 下執行 bats 測試 |
@@ -336,7 +336,7 @@ wttr.in 不提供警報，所以警報行來自你自行指定的地址。將 `@
 在一個成員中發現的缺陷，要在全部成員中排查後才算修正完成。
 
 | 成員 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 編輯並儲存 tmux 設定後，它會自動重新載入，毋須按鍵，也毋須指令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 狀態列顯示電池狀態，從不阻塞狀態列繪製 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 狀態列顯示每部已連接的藍牙裝置及其電量，不阻塞繪製 |

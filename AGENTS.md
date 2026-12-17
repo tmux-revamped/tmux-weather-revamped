@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-weather-revamped. What it is 
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`weather-revamped.tmux`](weather-revamped.tmux) | The entry point TPM runs: it runs `bin/weather-revamped apply` |
 | [`bin/weather-revamped`](bin/weather-revamped) | The command: `apply`, `list`, `status`, `refresh`, `card`, `popup`, `daemon`, `doctor`, `version`, `help` and the menu. `apply`, `status`, `popup` and `daemon` run without loading the interface modules |
 | [`lib/weather.sh`](lib/weather.sh) | Reading the settings and the stored reading of a place, the fetch with its alert and notification, the one awk run that reads a stored answer, every placeholder, the publisher's tick, the popup and the bindings |

@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-weather-revamped</h1>
 
-# tmux-weather-revamped
+<div align="center">
 
 <strong>Weather for the tmux status bar from wttr.in, fetched in the background so the status line never waits.</strong>
 
@@ -40,7 +40,7 @@ Partly cloudy +18°C
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 or later | the family floor, and the popup |
 | curl | any | every fetch, with a 10 second limit |
 | gum | optional | the menu, tables and colours of `weather-revamped`; without it every command prints plain text |
@@ -86,7 +86,7 @@ set -g status-right '#{weather_color}#{weather_condition_icon} #{weather_temp}#[
 ```
 
 | Placeholder | Output |
-|:------------|:-------|
+| :------------ | :------- |
 | `#{weather}` | Condition and temperature, such as `Partly cloudy +18°C` |
 | `#{weather_temp}` | Temperature without the plus, such as `18°C` |
 | `#{weather_feels_like}` | Feels-like temperature, such as `16` |
@@ -140,7 +140,7 @@ In the default `jobs` mode each placeholder is a status job that prints the stor
 ### The command
 
 | Command | What it does |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `weather-revamped status NAME [PLACE]` | Prints one placeholder, named without `weather_`; the first one is `weather` |
 | `weather-revamped refresh [PLACE]` | Fetches now and says what wttr.in answered |
 | `weather-revamped card [PLACE]` | Prints the whole reading as a table |
@@ -156,7 +156,7 @@ Every tmux option is also an option of the command, such as `--units u`, and an 
 ### Reading
 
 | Option | Default | What it sets |
-|:-------|:--------|:-------------|
+| :------- | :-------- | :------------- |
 | `@weather_revamped_location` | none | City or place. Empty lets wttr.in locate you by IP |
 | `@weather_revamped_locations` | none | Places separated by `;`. The first one fills the placeholders, and it outranks the single location |
 | `@weather_revamped_units` | `m` | `m` for Celsius and km/h, `u` for Fahrenheit and mph; `f`, `fahrenheit` and `imperial` are read as `u` |
@@ -169,7 +169,7 @@ Every tmux option is also an option of the command, such as `--units u`, and an 
 ### Display
 
 | Option | Default | What it sets |
-|:-------|:--------|:-------------|
+| :------- | :-------- | :------------- |
 | `@weather_revamped_hide_units` | `off` | `on` drops the `C` or `F` from `#{weather_temp}` |
 | `@weather_revamped_fixed_width` | `off` | `on` pads the temperature to five characters |
 | `@weather_revamped_temp_width` | none | Width of the temperature. It wins over the fixed width |
@@ -190,7 +190,7 @@ Every tmux option is also an option of the command, such as `--units u`, and an 
 ### Render
 
 | Option | Default | What it sets |
-|:-------|:--------|:-------------|
+| :------- | :-------- | :------------- |
 | `@weather_revamped_render` | `jobs` | `options` makes each placeholder read a tmux option a background process fills |
 | `@weather_revamped_interval` | `60` | Seconds between two ticks of that process |
 
@@ -199,7 +199,7 @@ Every tmux option is also an option of the command, such as `--units u`, and an 
 The plugin keeps its state in tmux options, with no temp files. None of them is a setting.
 
 | Option | Holds |
-|:-------|:------|
+| :------- | :------ |
 | `@weather_revamped_value_<place>` | The stored reading of one place, with `_ts`, `_lock` and `_lock_ts` for the last try and the running fetch |
 | `@weather_revamped_<place>_ok_ts` | The time of the last answer, read by `#{weather_stale_color}` |
 | `@weather_revamped_<place>_pressure_prev` | The pressure of the fetch before, read by the trend |
@@ -211,7 +211,7 @@ The plugin keeps its state in tmux options, with no temp files. None of them is 
 ## Key bindings
 
 | Key | Action | Default |
-|:----|:-------|:--------|
+| :---- | :------- | :-------- |
 | `prefix + M-w` | Forecast popup with the whole reading; Enter closes it | Bound |
 | `@weather_revamped_refresh_key` | Fetches at once, in the background | Not bound |
 
@@ -297,19 +297,19 @@ The recordings run the real plugin and tmux. A small script stands in for `curl`
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:------|:-------|
+| :------ | :------- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development
 
 | Command | What it runs |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh` |
@@ -336,7 +336,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |

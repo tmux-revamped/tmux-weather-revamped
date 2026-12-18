@@ -46,6 +46,46 @@ curl_version() {
   [[ "${output}" == $'-4\xc2\xb0C' ]]
 }
 
+@test "commands - status prints the medium or compact form when the word after the name asks for one" {
+  # Arrange
+  reading auto 1000000
+  now 1000001
+
+  # Act
+  tool status temp compact
+  local compact="${output}"
+  tool status temp medium
+  local medium="${output}"
+
+  # Assert
+  [[ "${compact}" == $'18\xc2\xb0' ]]
+  [[ "${medium}" == $'18\xc2\xb0C' ]]
+}
+
+@test "commands - status reads a word that is no form as a place and prints the full form" {
+  # Arrange
+  reading Oslo 1000000 '"temp_C":"-4","value":"Light snow"'
+  now 1000001
+
+  # Act
+  tool status temp Oslo
+
+  # Assert
+  [[ "${output}" == $'-4\xc2\xb0C' ]]
+}
+
+@test "commands - status takes a place after the form" {
+  # Arrange
+  reading Oslo 1000000 '"temp_C":"-4","value":"Light snow"'
+  now 1000001
+
+  # Act
+  tool status temp compact Oslo
+
+  # Assert
+  [[ "${output}" == $'-4\xc2\xb0' ]]
+}
+
 @test "commands - refresh fetches now and says what wttr.in answered for the place" {
   # Arrange
   london

@@ -139,7 +139,7 @@ In the default `jobs` mode each placeholder is a status job that prints the stor
 
 ### Status width
 
-A narrow client keeps only the placeholders that carry the main figure, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@weather_revamped_medium` names; below the lower one, only those `@weather_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
+A narrower client first draws shorter forms and then hides placeholders, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. The medium form drops the padding of a temperature. In the compact form the whole reading `#{weather}` becomes its condition icon and the temperature, such as `21°`, a temperature or feels-like drops to its figure and degree sign, a wind to its figure, a sunrise or sunset to its time without seconds, and the forecast to the high temperature. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@weather_revamped_medium` names; below the lower one, only those `@weather_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
 
 ```tmux
 set -g @revamped_breakpoints '100 180'
@@ -150,7 +150,7 @@ set -g @weather_revamped_compact 'weather temp'
 
 | Command | What it does |
 | :-------- | :------------- |
-| `weather-revamped status NAME [PLACE]` | Prints one placeholder, named without `weather_`; the first one is `weather` |
+| `weather-revamped status NAME [FORM] [PLACE]` | Prints one placeholder, named without `weather_`; the first one is `weather`; `medium` or `compact` as the form prints its shorter form |
 | `weather-revamped refresh [PLACE]` | Fetches now and says what wttr.in answered |
 | `weather-revamped card [PLACE]` | Prints the whole reading as a table |
 | `weather-revamped popup [PLACE]` | Opens the card in a tmux popup |

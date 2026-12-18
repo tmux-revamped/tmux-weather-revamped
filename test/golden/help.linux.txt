@@ -5,8 +5,11 @@ usage:
   weather-revamped apply                  bind the keys and fill the
                                           placeholders
   weather-revamped list                   print what apply would send to tmux
-  weather-revamped status NAME [PLACE]    print one placeholder, for the
-                                          first location or for PLACE
+  weather-revamped status NAME [FORM] [PLACE]
+                                          print one placeholder, in its
+                                          medium or compact FORM when one is
+                                          given, for the first location or
+                                          for PLACE
   weather-revamped refresh [PLACE]        fetch the weather now
   weather-revamped card [PLACE]           print the whole reading as a table
   weather-revamped popup [PLACE]          open the card in a tmux popup
@@ -32,8 +35,6 @@ reading:
   --alert-url URL            the alert address; {loc} becomes the place
   --notify 0|1               1 sends a desktop notification for a new alert
   --render MODE              jobs or options
-  --medium NAMES             placeholders a medium-width client shows
-  --compact NAMES            placeholders a narrow client shows
   --medium NAMES             placeholders a medium-width client shows
   --compact NAMES            placeholders a narrow client shows
   --interval SECONDS         seconds between ticks in the options mode

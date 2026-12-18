@@ -37,7 +37,7 @@ Bind the popup key, and the refresh key when one is set, and replace the status 
 Print every tmux command apply would send, one per line, and change nothing.
 .TP
 .B status
-Print one placeholder from the stored reading, for the first location or for the place given after the name: weather, temp, feels_like, wind, humidity, pressure, pressure_trend, precip, rain_chance, umbrella, uv, uv_color, dew_point, dew_comfort, moon, sunrise, sunset, forecast, today_high, today_low, tomorrow_high, tomorrow_low, condition_icon, condition_tint, color, icon, stale_color or alert. A reading older than the fetch interval starts one fetch in the background.
+Print one placeholder from the stored reading, for the first location or for the place given after the name, in its shorter form when the word after the name is medium or compact; any other word is read as the place and prints the full form: weather, temp, feels_like, wind, humidity, pressure, pressure_trend, precip, rain_chance, umbrella, uv, uv_color, dew_point, dew_comfort, moon, sunrise, sunset, forecast, today_high, today_low, tomorrow_high, tomorrow_low, condition_icon, condition_tint, color, icon, stale_color or alert. A reading older than the fetch interval starts one fetch in the background. The medium form drops the padding of a temperature, and the compact form cuts the whole reading to its condition icon and temperature, a temperature or feels-like to its figure and degree sign, a wind to its figure, a sunrise or sunset to its time without seconds and the forecast to the high temperature.
 .TP
 .B refresh
 Fetch the weather now, for the first location or for the place given, store the reading and say what wttr.in answered. It fails when wttr.in gives no reading.

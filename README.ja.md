@@ -139,7 +139,7 @@ wttr.in は警報を返さないため、警報の行は自分で指定したア
 
 ### ステータスの幅
 
-狭いクライアントは主な数値を表すプレースホルダーだけを残すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@weather_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@weather_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。
+狭いクライアントはまず短い形で描き、さらに狭いとプレースホルダーを隠すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。ミディアムの形では温度の余白を省き、コンパクトの形では全体の表示`#{weather}`を天気アイコンと温度(例:`21°`)に、温度と体感温度を数値と度記号に、風を数値に、日の出と日の入りを秒なしの時刻に、予報を最高気温に縮めます。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@weather_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@weather_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'
@@ -150,7 +150,7 @@ set -g @weather_revamped_compact 'weather temp'
 
 | コマンド | 内容 |
 | :-------- | :------------- |
-| `weather-revamped status NAME [PLACE]` | プレースホルダーを 1 つ出力します。名前は `weather_` を除いたもので、最初の 1 つは `weather` です |
+| `weather-revamped status NAME [FORM] [PLACE]` | プレースホルダーを 1 つ出力します。名前は `weather_` を除いたもので、最初の 1 つは `weather` です。FORM に `medium` または `compact` を付けるとその形で出力します |
 | `weather-revamped refresh [PLACE]` | 今すぐ取得し、wttr.in の応答を表示します |
 | `weather-revamped card [PLACE]` | すべての値を表で出力します |
 | `weather-revamped popup [PLACE]` | その表を tmux のポップアップで開きます |

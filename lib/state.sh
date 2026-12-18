@@ -138,6 +138,8 @@ WEATHER_REVAMPED_R_dew_c=''
 WEATHER_REVAMPED_R_rain=''
 WEATHER_REVAMPED_TOKENS='feels_like wind humidity pressure_trend pressure precip rain_chance umbrella uv_color uv dew_point dew_comfort moon sunrise sunset forecast today_high today_low tomorrow_high tomorrow_low condition_icon condition_tint stale_color alert color icon temp weather'
 WEATHER_REVAMPED_PLACEHOLDERS='weather_feels_like=feels_like weather_wind=wind weather_humidity=humidity weather_pressure_trend=pressure_trend weather_pressure=pressure weather_precip=precip weather_rain_chance=rain_chance weather_umbrella=umbrella weather_uv_color=uv_color weather_uv=uv weather_dew_point=dew_point weather_dew_comfort=dew_comfort weather_moon=moon weather_sunrise=sunrise weather_sunset=sunset weather_forecast=forecast weather_today_high=today_high weather_today_low=today_low weather_tomorrow_high=tomorrow_high weather_tomorrow_low=tomorrow_low weather_condition_icon=condition_icon weather_condition_tint=condition_tint weather_stale_color=stale_color weather_alert=alert weather_color=color weather_icon=icon weather_temp=temp weather=weather'
+WEATHER_REVAMPED_SHORT='weather temp feels_like wind sunrise sunset forecast'
+WEATHER_REVAMPED_FORM=full
 WEATHER_REVAMPED_KEPT='temp_C temp_F FeelsLikeC FeelsLikeF humidity pressure precipMM uvIndex windspeedKmph windspeedMiles winddir16Point value moon_phase sunrise sunset maxtempC maxtempF mintempC mintempF DewPointC DewPointF chanceofrain'
 WEATHER_REVAMPED_DEFAULT_POPUP_KEY='M-w'
 WEATHER_REVAMPED_DEFAULT_FETCH=15

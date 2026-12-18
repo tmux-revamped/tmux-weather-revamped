@@ -58,7 +58,21 @@ host_walk() {
   load_plugin
 
   # Act
-  run host_walk 250 $'[Partly cloudy +18\xc2\xb0C][18\xc2\xb0C][65]' 150 $'[Partly cloudy +18\xc2\xb0C][18\xc2\xb0C][]' 90 $'[Partly cloudy +18\xc2\xb0C][][]'
+  run host_walk 250 $'[Partly cloudy +18\xc2\xb0C][18\xc2\xb0C][65]' 150 $'[Partly cloudy +18\xc2\xb0C][18\xc2\xb0C][]' 90 $'[\xf3\xb0\x96\x90 18\xc2\xb0][][]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
+}
+
+@test "entrypoint - a client draws the full, medium and compact forms of the short placeholders" {
+  # Arrange
+  tmux set-option -g @weather_revamped_medium 'weather temp wind sunrise'
+  tmux set-option -g @weather_revamped_compact 'weather temp wind sunrise'
+  tmux set-option -g status-right '[#{weather_temp}][#{weather_wind}][#{weather_sunrise}]'
+  load_plugin
+
+  # Act
+  run host_walk 250 $'[18\xc2\xb0C][11km/h NW][06:00 AM]' 150 $'[18\xc2\xb0C][11km/h NW][06:00 AM]' 90 $'[18\xc2\xb0][11][06:00 AM]'
 
   # Assert
   [[ "${output}" == "250|150|90|" ]]
@@ -109,6 +123,7 @@ host_walk() {
 @test "entrypoint - a checkout whose path holds a space, a quote, a hash and a percent sign loads, shows the weather and takes its key" {
   # Arrange
   local copy="${BATS_TEST_TMPDIR}/it's #1 50% plug in"
+  tmux set-option -g @revamped_breakpoints off
   mkdir -p "${copy}"
   cp -R "${ROOT}/bin" "${ROOT}/lib" "${ROOT}/weather-revamped.tmux" "${copy}/"
   tmux set-option -g status-right '#{weather_temp} end'

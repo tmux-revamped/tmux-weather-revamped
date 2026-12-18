@@ -398,3 +398,145 @@ printf \"[%s][%s][%s]\" \"\${WEATHER_REVAMPED_VALUE_TS}\" \"\${WEATHER_REVAMPED_
   # Assert
   [[ "${output}" == "[3.6][3.7][]yynynnn" ]]
 }
+
+form() {
+  lib_run weather "${RECALLED}"'WEATHER_REVAMPED_FORM='"$1"'; for name in '"$2; do weather_revamped_output \"\${name}\"; printf \"[%s]\" \"\${WEATHER_REVAMPED_OUT}\"; done"
+}
+
+@test "weather - the medium form of a temperature drops the padding and keeps the unit" {
+  # Arrange
+  reading
+  option fixed_width on
+
+  # Act
+  form medium temp
+
+  # Assert
+  [[ "${output}" == $'[18\xc2\xb0C]' ]]
+}
+
+@test "weather - the compact form of a temperature is its figure and the degree sign, with no unit letter" {
+  # Arrange
+  reading
+  option units u
+
+  # Act
+  form compact temp
+
+  # Assert
+  [[ "${output}" == $'[64\xc2\xb0]' ]]
+}
+
+@test "weather - the compact form of a temperature with hidden units is the same" {
+  # Arrange
+  reading
+  option hide_units on
+
+  # Act
+  form compact temp
+
+  # Assert
+  [[ "${output}" == $'[18\xc2\xb0]' ]]
+}
+
+@test "weather - the compact form of the feels-like temperature is its figure and the degree sign" {
+  # Arrange
+  reading
+
+  # Act
+  form compact feels_like
+
+  # Assert
+  [[ "${output}" == $'[16\xc2\xb0]' ]]
+}
+
+@test "weather - the compact form of the whole reading is the condition icon and the temperature with no sign or unit" {
+  # Arrange
+  reading
+  option clouds_condition_icon X
+
+  # Act
+  form compact weather
+
+  # Assert
+  [[ "${output}" == $'[X 18\xc2\xb0]' ]]
+}
+
+@test "weather - the compact form of the whole reading keeps a negative sign and has no icon when the icon is off" {
+  # Arrange
+  with temp_C=-3
+  option show_condition_icon off
+
+  # Act
+  form compact weather
+
+  # Assert
+  [[ "${output}" == $'[-3\xc2\xb0]' ]]
+}
+
+@test "weather - the medium form of the whole reading is the full line, which holds no secondary part" {
+  # Arrange
+  reading
+
+  # Act
+  form medium weather
+
+  # Assert
+  [[ "${output}" == $'[Partly cloudy +18\xc2\xb0C]' ]]
+}
+
+@test "weather - the compact form of a wind is its figure in either unit" {
+  # Arrange
+  reading
+  option units u
+
+  # Act
+  form compact wind
+
+  # Assert
+  [[ "${output}" == "[7]" ]]
+}
+
+@test "weather - the compact form of a sunrise or sunset drops the seconds and keeps the period" {
+  # Arrange
+  with sunrise=06:00:41\ AM sunset=18:45:09
+
+  # Act
+  form compact 'sunrise sunset'
+
+  # Assert
+  [[ "${output}" == "[06:00 AM][18:45]" ]]
+}
+
+@test "weather - the compact form of a time with no seconds is the time" {
+  # Arrange
+  reading
+
+  # Act
+  form compact 'sunrise sunset'
+
+  # Assert
+  [[ "${output}" == "[06:00 AM][06:45 PM]" ]]
+}
+
+@test "weather - the compact form of the forecast is tomorrow's high temperature with the degree sign" {
+  # Arrange
+  reading
+
+  # Act
+  form compact forecast
+
+  # Assert
+  [[ "${output}" == $'[27\xc2\xb0]' ]]
+}
+
+@test "weather - a placeholder with no short form prints the same in every form" {
+  # Arrange
+  reading
+
+  # Act
+  form compact 'humidity moon'
+
+  # Assert
+  [[ "${output}" == "[65][Waning Gibbous]" ]]
+}

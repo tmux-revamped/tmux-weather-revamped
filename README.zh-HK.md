@@ -139,7 +139,7 @@ wttr.in 不提供警報，所以警報行來自你自行指定的地址。將 `@
 
 ### 狀態列寬度
 
-較窄的用戶端只保留表示主要數值的佔位符，所以擠迫的狀態列也能放得下，就像網頁適應手機、平板電腦和桌面電腦一樣。tmux 在繪製時為每個用戶端選擇形式，所以不會啟動任何程序。用戶端比共用選項 `@revamped_breakpoints`（預設 `120 200`）中較大的寬度窄時，只顯示 `@weather_revamped_medium` 列出的佔位符；比較小的寬度窄時，只顯示 `@weather_revamped_compact` 列出的佔位符。`all` 保留全部，`off` 一個也不保留，把 `@revamped_breakpoints` 設為 `off` 則在任何寬度下都顯示全部佔位符。
+較窄的用戶端先繪製較短的形式，再隱藏佔位符，所以擠迫的狀態列也能放得下，就像網頁適應手機、平板電腦和桌面電腦一樣。中等形式省去溫度的填充；精簡形式把整體讀數 `#{weather}` 縮成天氣圖示和溫度（例如 `21°`），把溫度和體感溫度縮成數值和度數符號，把風縮成數值，把日出和日落縮成不含秒的時間，把預報縮成最高溫度。tmux 在繪製時為每個用戶端選擇形式，所以不會啟動任何程序。用戶端比共用選項 `@revamped_breakpoints`（預設 `120 200`）中較大的寬度窄時，只顯示 `@weather_revamped_medium` 列出的佔位符；比較小的寬度窄時，只顯示 `@weather_revamped_compact` 列出的佔位符。`all` 保留全部，`off` 一個也不保留，把 `@revamped_breakpoints` 設為 `off` 則在任何寬度下都顯示全部佔位符。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'
@@ -150,7 +150,7 @@ set -g @weather_revamped_compact 'weather temp'
 
 | 命令 | 作用 |
 | :-------- | :------------- |
-| `weather-revamped status NAME [PLACE]` | 輸出一個佔位符，名稱不帶 `weather_`；第一個是 `weather` |
+| `weather-revamped status NAME [FORM] [PLACE]` | 輸出一個佔位符，名稱不帶 `weather_`；第一個是 `weather`；FORM 為 `medium` 或 `compact` 時輸出該形式 |
 | `weather-revamped refresh [PLACE]` | 即時取得，並說明 wttr.in 的回應 |
 | `weather-revamped card [PLACE]` | 以表格輸出全部讀數 |
 | `weather-revamped popup [PLACE]` | 在 tmux 彈出視窗中開啟這張表 |

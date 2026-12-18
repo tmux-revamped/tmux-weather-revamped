@@ -135,6 +135,7 @@ settled() {
   local tool
   tool=$(tool_path)
   option popup_key off
+  var @revamped_breakpoints off
   var status-right '#{weather};'
 
   # Act
@@ -159,7 +160,7 @@ settled() {
   [[ "${lines[1]}" == "set-option -gq @weather_revamped_published wind color weather" ]]
 }
 
-@test "plan - a placeholder the medium or compact tier drops is wrapped in the width conditional, and one every tier keeps is not" {
+@test "plan - a placeholder with short forms points each tier at its own form, and a tier that drops it draws nothing" {
   # Arrange
   local tool
   tool=$(tool_path)
@@ -173,11 +174,11 @@ settled() {
   planned
 
   # Assert
-  [[ "${lines[0]}" == "set-option -gq status-right #(${tool} status weather) #{?#{e|>=:#{client_width},180},#(${tool} status wind),#{?#{e|>=:#{client_width},100},#(${tool} status wind),}} #{?#{e|>=:#{client_width},180},#(${tool} status moon),#{?#{e|>=:#{client_width},100},,}}" ]]
+  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},180},#(${tool} status weather),#{?#{e|>=:#{client_width},100},#(${tool} status weather medium),#(${tool} status weather compact)}} #{?#{e|>=:#{client_width},180},#(${tool} status wind),#{?#{e|>=:#{client_width},100},#(${tool} status wind medium),}} #{?#{e|>=:#{client_width},180},#(${tool} status moon),#{?#{e|>=:#{client_width},100},,}}" ]]
   [[ "${lines[1]}" == "set-option -gq @weather_revamped_published wind moon weather" ]]
 }
 
-@test "plan - the default lists keep the reading, the temperature and the styles everywhere, add the feels-like and rain chance at medium, and drop the details" {
+@test "plan - the default lists keep the reading, the temperature and the styles everywhere, each reading and temperature pointing at its own form, add the feels-like and rain chance at medium, and drop the details" {
   # Arrange
   local tool
   tool=$(tool_path)
@@ -189,7 +190,7 @@ settled() {
   planned
 
   # Assert
-  [[ "${lines[0]}" == "set-option -gq status-right #{E:@weather_revamped_out_weather}#{E:@weather_revamped_out_temp}#{E:@weather_revamped_out_color}#{?#{e|>=:#{client_width},200},#{E:@weather_revamped_out_feels_like},#{?#{e|>=:#{client_width},120},#{E:@weather_revamped_out_feels_like},}}#{?#{e|>=:#{client_width},200},#{E:@weather_revamped_out_rain_chance},#{?#{e|>=:#{client_width},120},#{E:@weather_revamped_out_rain_chance},}}#{?#{e|>=:#{client_width},200},#{E:@weather_revamped_out_wind},#{?#{e|>=:#{client_width},120},,}}#{?#{e|>=:#{client_width},200},#{E:@weather_revamped_out_forecast},#{?#{e|>=:#{client_width},120},,}}" ]]
+  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},200},#{E:@weather_revamped_out_weather},#{?#{e|>=:#{client_width},120},#{E:@weather_revamped_out_weather_medium},#{E:@weather_revamped_out_weather_compact}}}#{?#{e|>=:#{client_width},200},#{E:@weather_revamped_out_temp},#{?#{e|>=:#{client_width},120},#{E:@weather_revamped_out_temp_medium},#{E:@weather_revamped_out_temp_compact}}}#{E:@weather_revamped_out_color}#{?#{e|>=:#{client_width},200},#{E:@weather_revamped_out_feels_like},#{?#{e|>=:#{client_width},120},#{E:@weather_revamped_out_feels_like_medium},}}#{?#{e|>=:#{client_width},200},#{E:@weather_revamped_out_rain_chance},#{?#{e|>=:#{client_width},120},#{E:@weather_revamped_out_rain_chance},}}#{?#{e|>=:#{client_width},200},#{E:@weather_revamped_out_wind},#{?#{e|>=:#{client_width},120},,}}#{?#{e|>=:#{client_width},200},#{E:@weather_revamped_out_forecast},#{?#{e|>=:#{client_width},120},,}}" ]]
 }
 
 @test "plan - a status line already rewritten is left as it is, and its names stay recorded" {
@@ -228,6 +229,7 @@ settled() {
 
 @test "plan - a setting given in the environment rides on the key and on every job" {
   # Arrange
+  var @revamped_breakpoints off
   var status-right '#{weather}'
 
   # Act
@@ -251,6 +253,7 @@ settled() {
 
 @test "plan - apply sends everything in one tmux call and clears a daemon's claim in jobs mode" {
   # Arrange
+  var @revamped_breakpoints off
   var status-right '#{weather}'
 
   # Act
@@ -269,6 +272,7 @@ settled() {
   local tool
   tool=$(tool_path)
   option popup_key F99
+  var @revamped_breakpoints off
   var status-right '#{weather}'
   printf '%s\n' "bind-key -N Weather forecast F99 run-shell ${tool} popup" >"${FAKE}/refused"
 
@@ -300,6 +304,24 @@ settled() {
   settled holds ticker_pid someone-else
   run sent '^set-option -gq @weather_revamped_ticker_pid [0-9][0-9]*$'
   [[ "${output}" == "1" ]]
+}
+
+@test "plan - the daemon publishes the medium and compact forms beside the full one" {
+  # Arrange
+  london
+  option published "temp wind sunrise"
+  other_owner
+
+  # Act
+  tool daemon
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  holds out_temp $'18\xc2\xb0C'
+  holds out_temp_medium $'18\xc2\xb0C'
+  holds out_temp_compact $'18\xc2\xb0'
+  holds out_wind_compact 11
+  holds out_sunrise_compact '06:00 AM'
 }
 
 @test "plan - the daemon ends when another process owns the ticker" {

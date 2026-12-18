@@ -682,6 +682,7 @@ weather_revamped_value_temp() {
   weather_revamped_degree
   WEATHER_REVAMPED_OUT="${WEATHER_REVAMPED_R_temp}${WEATHER_REVAMPED_DEGREE}"
   [ "${WEATHER_REVAMPED_S_hide_units}" = on ] || WEATHER_REVAMPED_OUT="${WEATHER_REVAMPED_OUT}${WEATHER_REVAMPED_SUFFIX}"
+  [ "${WEATHER_REVAMPED_FORM}" = full ] || return 0
   weather_revamped_number "${WEATHER_REVAMPED_S_temp_width}" ""
   weather_revamped_value_temp_width="${WEATHER_REVAMPED_NUMBER}"
   if [ -z "${weather_revamped_value_temp_width}" ]; then
@@ -757,8 +758,72 @@ weather_revamped_value() {
   esac
 }
 
-weather_revamped_show() {
+weather_revamped_clock() {
+  WEATHER_REVAMPED_CLOCK="$1"
+  weather_revamped_clock_rest="${1#*:}"
+  case "${weather_revamped_clock_rest}" in
+  *:*) ;;
+  *) return 0 ;;
+  esac
+  weather_revamped_clock_after="${weather_revamped_clock_rest#*:}"
+  weather_revamped_clock_tail="${weather_revamped_clock_after#"${weather_revamped_clock_after%%[!0-9]*}"}"
+  WEATHER_REVAMPED_CLOCK="${1%%:*}:${weather_revamped_clock_rest%%:*}${weather_revamped_clock_tail}"
+}
+
+weather_revamped_degrees() {
+  weather_revamped_degree
+  WEATHER_REVAMPED_OUT="${1}${WEATHER_REVAMPED_DEGREE}"
+}
+
+weather_revamped_shorten_weather() {
+  weather_revamped_value_condition_icon || return
+  weather_revamped_shorten_weather_icon="${WEATHER_REVAMPED_OUT}"
+  weather_revamped_degrees "${WEATHER_REVAMPED_R_temp}"
+  [ -n "${WEATHER_REVAMPED_R_temp}" ] || WEATHER_REVAMPED_OUT=""
+  [ -z "${WEATHER_REVAMPED_OUT}" ] || WEATHER_REVAMPED_OUT="${weather_revamped_shorten_weather_icon:+${weather_revamped_shorten_weather_icon} }${WEATHER_REVAMPED_OUT}"
+  weather_revamped_value_outside "${WEATHER_REVAMPED_OUT}"
+}
+
+weather_revamped_shorten() {
+  case "$1" in
+  weather) weather_revamped_shorten_weather ;;
+  temp)
+    case "${WEATHER_REVAMPED_OUT}" in
+    *"${WEATHER_REVAMPED_DEGREE}${WEATHER_REVAMPED_SUFFIX}") WEATHER_REVAMPED_OUT="${WEATHER_REVAMPED_OUT%"${WEATHER_REVAMPED_SUFFIX}"}" ;;
+    *) ;;
+    esac
+    ;;
+  feels_like)
+    [ -z "${WEATHER_REVAMPED_R_feels}" ] || weather_revamped_degrees "${WEATHER_REVAMPED_R_feels}"
+    ;;
+  wind) WEATHER_REVAMPED_OUT="${WEATHER_REVAMPED_R_wind_speed}" ;;
+  sunrise)
+    weather_revamped_clock "${WEATHER_REVAMPED_R_sunrise}"
+    weather_revamped_value_outside "${WEATHER_REVAMPED_CLOCK}"
+    ;;
+  sunset)
+    weather_revamped_clock "${WEATHER_REVAMPED_R_sunset}"
+    weather_revamped_value_outside "${WEATHER_REVAMPED_CLOCK}"
+    ;;
+  forecast)
+    WEATHER_REVAMPED_OUT=""
+    [ -z "${WEATHER_REVAMPED_R_tomorrow_high}" ] || weather_revamped_degrees "${WEATHER_REVAMPED_R_tomorrow_high}"
+    ;;
+  *) ;;
+  esac
+}
+
+weather_revamped_output() {
   weather_revamped_value "$1" || return
+  [ "${WEATHER_REVAMPED_FORM}" = compact ] || return 0
+  case " ${WEATHER_REVAMPED_SHORT} " in
+  *" $1 "*) weather_revamped_shorten "$1" ;;
+  *) ;;
+  esac
+}
+
+weather_revamped_show() {
+  weather_revamped_output "$1" || return
   [ -z "${WEATHER_REVAMPED_OUT}" ] || printf '%s\n' "${WEATHER_REVAMPED_OUT}"
 }
 
@@ -871,10 +936,18 @@ weather_revamped_fresh() {
 }
 
 weather_revamped_status() {
+  weather_revamped_status_place="${2:-}"
+  case "${2:-}" in
+  medium | compact)
+    WEATHER_REVAMPED_FORM="$2"
+    weather_revamped_status_place="${3:-}"
+    ;;
+  *) WEATHER_REVAMPED_FORM=full ;;
+  esac
   weather_revamped_load || return
   weather_revamped_now
   weather_revamped_limit
-  weather_revamped_choose "$2" || return
+  weather_revamped_choose "${weather_revamped_status_place}" || return
   weather_revamped_recall
   if weather_revamped_stale && ! weather_revamped_locked; then
     revamped_cache_refresh_if_stale "value_${WEATHER_REVAMPED_SLUG}" "${WEATHER_REVAMPED_LIMIT}" weather_revamped_fetch || :
@@ -897,6 +970,18 @@ weather_revamped_renew() {
   done
 }
 
+weather_revamped_publish_forms() {
+  case " ${WEATHER_REVAMPED_SHORT} " in
+  *" $1 "*) ;;
+  *) return 0 ;;
+  esac
+  for WEATHER_REVAMPED_FORM in medium compact; do
+    weather_revamped_output "$1"
+    revamped_publish_add "@weather_revamped_out_$1_${WEATHER_REVAMPED_FORM}" "${WEATHER_REVAMPED_OUT}"
+  done
+  WEATHER_REVAMPED_FORM=full
+}
+
 weather_revamped_publish() {
   weather_revamped_choose ""
   weather_revamped_recall
@@ -907,12 +992,14 @@ weather_revamped_publish() {
     weather_revamped_publish_rest="${weather_revamped_publish_rest#"${weather_revamped_publish_name}"}"
     weather_revamped_publish_rest="${weather_revamped_publish_rest# }"
     [ -n "${weather_revamped_publish_name}" ] || continue
-    weather_revamped_value "${weather_revamped_publish_name}"
+    WEATHER_REVAMPED_FORM=full
+    weather_revamped_output "${weather_revamped_publish_name}"
     if [ "${weather_revamped_publish_name}" = alert ] && [ "${#WEATHER_REVAMPED_OUT}" -gt "${WEATHER_REVAMPED_ALERT_ALONE}" ]; then
       weather_revamped_publish_alone="${WEATHER_REVAMPED_OUT}"
       continue
     fi
     revamped_publish_add "@weather_revamped_out_${weather_revamped_publish_name}" "${WEATHER_REVAMPED_OUT}"
+    weather_revamped_publish_forms "${weather_revamped_publish_name}"
   done
   revamped_publish_commit || :
   [ -n "${weather_revamped_publish_alone}" ] || return 0
@@ -956,10 +1043,10 @@ weather_revamped_plan_keys() {
 weather_revamped_replaced() {
   revamped_publish_breakpoints "${WEATHER_REVAMPED_S_breakpoints}"
   if [ "${WEATHER_REVAMPED_S_render}" = options ]; then
-    revamped_publish_placeholders "$1" '#{' "${WEATHER_REVAMPED_PLACEHOLDERS}" '#{E:@weather_revamped_out_' '}' "${WEATHER_REVAMPED_S_medium}" "${WEATHER_REVAMPED_S_compact}"
+    revamped_publish_placeholders "$1" '#{' "${WEATHER_REVAMPED_PLACEHOLDERS}" '#{E:@weather_revamped_out_' '}' "${WEATHER_REVAMPED_S_medium}" "${WEATHER_REVAMPED_S_compact}" "${WEATHER_REVAMPED_SHORT}" '_'
     return
   fi
-  revamped_publish_placeholders "$1" '#{' "${WEATHER_REVAMPED_PLACEHOLDERS}" "#(${WEATHER_REVAMPED_JOB} status " ')' "${WEATHER_REVAMPED_S_medium}" "${WEATHER_REVAMPED_S_compact}"
+  revamped_publish_placeholders "$1" '#{' "${WEATHER_REVAMPED_PLACEHOLDERS}" "#(${WEATHER_REVAMPED_JOB} status " ')' "${WEATHER_REVAMPED_S_medium}" "${WEATHER_REVAMPED_S_compact}" "${WEATHER_REVAMPED_SHORT}" ' '
 }
 
 weather_revamped_used() {

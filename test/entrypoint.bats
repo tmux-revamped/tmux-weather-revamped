@@ -27,6 +27,7 @@ everything() {
 @test "entrypoint - loading binds the popup on M-w and turns the placeholder into its job, which shows the weather" {
   # Arrange
   local keys
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{weather} end'
 
   # Act
@@ -39,6 +40,28 @@ everything() {
   run tmux show-option -gqv status-right
   [[ "${output}" == "#('${ROOT}/bin/weather-revamped' status weather) end" ]]
   wait_for host_shows $'Partly cloudy +18\xc2\xb0C end'
+}
+
+host_walk() {
+  while [[ "$#" -ge 2 ]]; do
+    command tmux -S "${HOST}" resize-window -t host -x "$1"
+    wait_for host_shows "$2" && printf '%s|' "$1"
+    shift 2
+  done
+}
+
+@test "entrypoint - a client draws the full, medium and compact forms as its width crosses the breakpoints" {
+  # Arrange
+  tmux set-option -g @weather_revamped_medium 'weather temp'
+  tmux set-option -g @weather_revamped_compact weather
+  tmux set-option -g status-right '[#{weather}][#{weather_temp}][#{weather_humidity}]'
+  load_plugin
+
+  # Act
+  run host_walk 250 $'[Partly cloudy +18\xc2\xb0C][18\xc2\xb0C][65]' 150 $'[Partly cloudy +18\xc2\xb0C][18\xc2\xb0C][]' 90 $'[Partly cloudy +18\xc2\xb0C][][]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
 }
 
 @test "entrypoint - loading twice changes nothing" {
@@ -103,6 +126,7 @@ everything() {
 @test "entrypoint - an answer of the size wttr.in sends is stored whole and shown" {
   # Arrange
   cp -f "${BATS_TEST_DIRNAME}/fixtures/wttr-london-full.j1.json" "${BATS_TEST_TMPDIR}/answer"
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{weather} #{weather_tomorrow_low} end'
 
   # Act
@@ -178,6 +202,7 @@ esac'
     *) tmux set-option -g "@weather_revamped_${loaded}" "${several}" ;;
     esac
   done <<<"${loaded_names}"
+  tmux set-option -g @revamped_breakpoints "${several}"
   tmux set-option -g @weather_revamped_render options
   tmux set-option -g status-right '#{weather} end'
 
@@ -188,7 +213,7 @@ esac'
   run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
   [[ "${output}" == "0" ]]
   run tmux show-option -gqv status-right
-  [[ "${output}" == '#{E:@weather_revamped_out_weather} end' ]]
+  [[ "${output}" == '#{?#{e|>=:#{client_width},200},#{E:@weather_revamped_out_weather},#{?#{e|>=:#{client_width},120},,}} end' ]]
 }
 
 @test "entrypoint - a stored alert of several lines leaves every stored field of its place in place" {

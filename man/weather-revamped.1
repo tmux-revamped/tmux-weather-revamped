@@ -270,6 +270,15 @@ The style #{weather_condition_tint} prints for a fog sky. The default is #[fg=br
 .B @weather_revamped_render
 jobs runs one status call per placeholder; options reads tmux options the daemon fills, so a status refresh starts no process. The default is jobs.
 .TP
+.B @weather_revamped_medium
+The placeholders, named without weather_ and separated by spaces, that a client between the two breakpoints shows; all keeps every one and off none. The default is weather temp icon condition_icon condition_tint color stale_color uv_color alert feels_like rain_chance.
+.TP
+.B @weather_revamped_compact
+The placeholders a client narrower than the lower breakpoint shows, in the same form. The default is weather temp icon condition_icon condition_tint color stale_color uv_color alert.
+.TP
+.B @revamped_breakpoints
+The two rising widths in columns, shared by the family, at which a client switches from the compact to the medium and from the medium to the full form. off shows every placeholder at any width, and any other value keeps the default, 120 200.
+.TP
 .B @weather_revamped_interval
 Seconds between two ticks of the daemon in the options render mode. The default is 60.
 .TP

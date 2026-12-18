@@ -67,6 +67,8 @@ _weather_revamped() {
     '--storm-tint[style of a storm sky]:value:' \
     '--fog-tint[style of a fog sky]:value:' \
     '--render[jobs or options]:value:(jobs options)' \
+    '--medium[placeholders a medium-width client shows]:value:' \
+    '--compact[placeholders a narrow client shows]:value:' \
     '--interval[seconds between ticks]:value:' \
     '--fixed-width[pad the temperature to five characters]:value:(on off)' \
     '--temp-width[width of the temperature]:value:' \

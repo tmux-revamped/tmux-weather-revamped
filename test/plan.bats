@@ -95,6 +95,7 @@ settled() {
   local tool
   tool=$(tool_path)
   option popup_key off
+  var @revamped_breakpoints off
   var status-right '#{weather_color}#{weather}#[default] #{weather_wind} #{weather_temp}'
   var status-left '#{weather_uv} #S'
 
@@ -114,6 +115,7 @@ settled() {
   local names="feels_like wind humidity pressure_trend pressure precip rain_chance umbrella uv_color uv dew_point dew_comfort moon sunrise sunset forecast today_high today_low tomorrow_high tomorrow_low condition_icon condition_tint stale_color alert color icon temp"
   tool=$(tool_path)
   option popup_key off
+  var @revamped_breakpoints off
   for name in ${names}; do
     line="${line}#{weather_${name}}"
     jobs="${jobs}#(${tool} status ${name})"
@@ -146,6 +148,7 @@ settled() {
   # Arrange
   option popup_key off
   option render options
+  var @revamped_breakpoints off
   var status-right '#{weather_color}#{weather} | #{weather_wind}'
 
   # Act
@@ -154,6 +157,39 @@ settled() {
   # Assert
   [[ "${lines[0]}" == "set-option -gq status-right #{E:@weather_revamped_out_color}#{E:@weather_revamped_out_weather} | #{E:@weather_revamped_out_wind}" ]]
   [[ "${lines[1]}" == "set-option -gq @weather_revamped_published wind color weather" ]]
+}
+
+@test "plan - a placeholder the medium or compact tier drops is wrapped in the width conditional, and one every tier keeps is not" {
+  # Arrange
+  local tool
+  tool=$(tool_path)
+  option popup_key off
+  option medium 'weather wind'
+  option compact weather
+  var @revamped_breakpoints '100 180'
+  var status-right '#{weather} #{weather_wind} #{weather_moon}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[0]}" == "set-option -gq status-right #(${tool} status weather) #{?#{e|>=:#{client_width},180},#(${tool} status wind),#{?#{e|>=:#{client_width},100},#(${tool} status wind),}} #{?#{e|>=:#{client_width},180},#(${tool} status moon),#{?#{e|>=:#{client_width},100},,}}" ]]
+  [[ "${lines[1]}" == "set-option -gq @weather_revamped_published wind moon weather" ]]
+}
+
+@test "plan - the default lists keep the reading, the temperature and the styles everywhere, add the feels-like and rain chance at medium, and drop the details" {
+  # Arrange
+  local tool
+  tool=$(tool_path)
+  option popup_key off
+  option render options
+  var status-right '#{weather}#{weather_temp}#{weather_color}#{weather_feels_like}#{weather_rain_chance}#{weather_wind}#{weather_forecast}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[0]}" == "set-option -gq status-right #{E:@weather_revamped_out_weather}#{E:@weather_revamped_out_temp}#{E:@weather_revamped_out_color}#{?#{e|>=:#{client_width},200},#{E:@weather_revamped_out_feels_like},#{?#{e|>=:#{client_width},120},#{E:@weather_revamped_out_feels_like},}}#{?#{e|>=:#{client_width},200},#{E:@weather_revamped_out_rain_chance},#{?#{e|>=:#{client_width},120},#{E:@weather_revamped_out_rain_chance},}}#{?#{e|>=:#{client_width},200},#{E:@weather_revamped_out_wind},#{?#{e|>=:#{client_width},120},,}}#{?#{e|>=:#{client_width},200},#{E:@weather_revamped_out_forecast},#{?#{e|>=:#{client_width},120},,}}" ]]
 }
 
 @test "plan - a status line already rewritten is left as it is, and its names stay recorded" {

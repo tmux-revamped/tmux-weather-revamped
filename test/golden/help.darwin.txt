@@ -32,6 +32,10 @@ reading:
   --alert-url URL            the alert address; {loc} becomes the place
   --notify 0|1               1 sends a desktop notification for a new alert
   --render MODE              jobs or options
+  --medium NAMES             placeholders a medium-width client shows
+  --compact NAMES            placeholders a narrow client shows
+  --medium NAMES             placeholders a medium-width client shows
+  --compact NAMES            placeholders a narrow client shows
   --interval SECONDS         seconds between ticks in the options mode
 
 formats:
@@ -90,6 +94,32 @@ tmux options:
   @weather_revamped_alert_prefix        text before the alert (default none)
   @weather_revamped_notify              1 notifies of a new alert (default 0)
   @weather_revamped_render              jobs or options (default jobs)
+  @weather_revamped_medium              placeholders a client between the two
+                                        breakpoints shows (default weather
+                                        temp icon condition_icon
+                                        condition_tint color stale_color
+                                        uv_color alert feels_like rain_chance)
+  @weather_revamped_compact             placeholders a client below the lower
+                                        breakpoint shows (default weather
+                                        temp icon condition_icon
+                                        condition_tint color stale_color
+                                        uv_color alert)
+  @revamped_breakpoints                 the two widths in columns that pick
+                                        the full, medium and compact forms,
+                                        shared by the family (default 120 200)
+  @weather_revamped_medium              placeholders a client between the two
+                                        breakpoints shows (default weather
+                                        temp icon condition_icon
+                                        condition_tint color stale_color
+                                        uv_color alert feels_like rain_chance)
+  @weather_revamped_compact             placeholders a client below the lower
+                                        breakpoint shows (default weather
+                                        temp icon condition_icon
+                                        condition_tint color stale_color
+                                        uv_color alert)
+  @revamped_breakpoints                 the two widths in columns that pick
+                                        the full, medium and compact forms,
+                                        shared by the family (default 120 200)
   @weather_revamped_interval            seconds between ticks (default 60)
   @weather_revamped_hide_units          on or off (default off)
   @weather_revamped_fixed_width         on or off (default off)
@@ -132,9 +162,13 @@ notes:
   answer that says the location is unknown is dropped and the last reading
   stays. With --render options each placeholder reads a tmux option that a
   background process fills on every tick, so a status refresh starts no
-  process. An on or off setting also reads 1, yes and true as on, and 0, no
-  and false as off. A tmux option that holds any other value takes its
-  default, and doctor names it.
+  process. A client narrower than the higher breakpoint shows only the
+  placeholders --medium names, and one narrower than the lower breakpoint
+  only those --compact names; all keeps every one, off none, and
+  @revamped_breakpoints off shows every placeholder at any width. An on or
+  off setting also reads 1, yes and true as on, and 0, no and false as off.
+  A tmux option that holds any other value takes its default, and doctor
+  names it.
 
 examples:
   weather-revamped status weather

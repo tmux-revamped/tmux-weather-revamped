@@ -31,6 +31,7 @@ Guidance for anyone, human or agent, changing tmux-weather-revamped. What it is 
 
 - `apply` reads every setting with one `tmux display-message` call and one `env` read, reads the prefix table once, and sends the bindings and the replaced status strings in one tmux call. When that call fails, it sends each command alone and `apply` exits 1.
 - In `jobs` mode each placeholder in `status-left` or `status-right` becomes `#(<tool> status <name>)`, with the tool's path quoted for a shell and every `#` and `%` doubled, since tmux reads the status line both as a format and as a time format. In `options` mode it becomes `#{E:@weather_revamped_out_<name>}`, `apply` starts the daemon, and a status refresh starts no process. A string already rewritten is not written again, and the names it uses stay in `@weather_revamped_published`, so loading twice changes nothing.
+- Each placeholder that `@weather_revamped_medium` or `@weather_revamped_compact` drops is wrapped, through `revamped_publish_placeholders` and the `WEATHER_REVAMPED_PLACEHOLDERS` map from each holder to its `status` name, in the `#{client_width}` conditional of the shared `@revamped_breakpoints`, which `apply` reads in the same `display-message` call; one every tier keeps is written bare. The defaults keep `#{weather}`, the temperature, both icons, every style and the alert at every width, and add the feels-like temperature and the rain chance at the medium one; the humidity, wind, pressure, UV, dew, moon, sun times, forecast and highs and lows drop from both.
 - `status` makes two tmux reads and one `date` call: the settings, then the stored options of the one place it prints, whose names depend on a setting. It prints the stored reading at once. Only when the last try is older than `@weather_revamped_fetch_minutes`, and no fetch from the last 30 seconds is under way, does it start one in the background through the shared cache module.
 - A fetch asks wttr.in once, keeps the fields it reads, and writes the reading, its times and the previous pressure in one tmux call. With alerts on, the alert is written in a second call, since tmux refuses a command of more than about 16 kB and an alert has no size limit, while a reading is about 9 kB. A stored answer is read by one awk run per call.
 - The daemon is the shared ticker: it claims `@weather_revamped_ticker_pid`, fetches every stale place of the list in its own shell, publishes every name in `@weather_revamped_published` for the first place in one tmux call per tick, with an alert of more than 1,000 characters in a call of its own so that it cannot push the others past tmux's limit, sleeps for `@weather_revamped_interval`, and ends when another process holds the claim or the server is gone. At the ticker's tick cap it starts itself again.
@@ -62,4 +63,6 @@ Guidance for anyone, human or agent, changing tmux-weather-revamped. What it is 
 
 ## Gaps against FAMILY.md
 
-As of 2026-11-18, none.
+As of 2026-12-17:
+
+- No screen records the medium and compact forms a narrower client draws yet.

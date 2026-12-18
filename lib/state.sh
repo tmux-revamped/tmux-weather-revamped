@@ -52,10 +52,12 @@ snow_tint	#[fg=white]
 storm_tint	#[fg=magenta]
 fog_tint	#[fg=brightblack]
 render	jobs
+medium	weather temp icon condition_icon condition_tint color stale_color uv_color alert feels_like rain_chance
+compact	weather temp icon condition_icon condition_tint color stale_color uv_color alert
 interval	60
 fixed_width	off
 temp_width'
-WEATHER_REVAMPED_NAMES='popup_key refresh_key location locations units fetch_minutes hide_units alerts alert_url alert_prefix notify umbrella_text umbrella_threshold stale_color pressure_delta pressure_rising pressure_falling pressure_steady uv_low_color uv_moderate_color uv_high_color uv_very_high_color uv_extreme_color freezing_color cold_color cool_color comfortable_color hot_color very_hot_color freezing_icon cold_icon cool_icon comfortable_icon hot_icon very_hot_icon show_condition_icon clear_condition_icon clouds_condition_icon rain_condition_icon snow_condition_icon storm_condition_icon fog_condition_icon clear_tint clouds_tint rain_tint snow_tint storm_tint fog_tint render interval fixed_width temp_width'
+WEATHER_REVAMPED_NAMES='popup_key refresh_key location locations units fetch_minutes hide_units alerts alert_url alert_prefix notify umbrella_text umbrella_threshold stale_color pressure_delta pressure_rising pressure_falling pressure_steady uv_low_color uv_moderate_color uv_high_color uv_very_high_color uv_extreme_color freezing_color cold_color cool_color comfortable_color hot_color very_hot_color freezing_icon cold_icon cool_icon comfortable_icon hot_icon very_hot_icon show_condition_icon clear_condition_icon clouds_condition_icon rain_condition_icon snow_condition_icon storm_condition_icon fog_condition_icon clear_tint clouds_tint rain_tint snow_tint storm_tint fog_tint render medium compact interval fixed_width temp_width'
 WEATHER_REVAMPED_CARRIED='location locations units fetch_minutes hide_units alerts alert_url alert_prefix notify umbrella_text umbrella_threshold stale_color pressure_delta pressure_rising pressure_falling pressure_steady uv_low_color uv_moderate_color uv_high_color uv_very_high_color uv_extreme_color freezing_color cold_color cool_color comfortable_color hot_color very_hot_color freezing_icon cold_icon cool_icon comfortable_icon hot_icon very_hot_icon show_condition_icon clear_condition_icon clouds_condition_icon rain_condition_icon snow_condition_icon storm_condition_icon fog_condition_icon clear_tint clouds_tint rain_tint snow_tint storm_tint fog_tint render interval fixed_width temp_width'
 WEATHER_REVAMPED_LIVE='published'
 WEATHER_REVAMPED_S_popup_key='M-w'
@@ -107,6 +109,9 @@ WEATHER_REVAMPED_S_snow_tint='#[fg=white]'
 WEATHER_REVAMPED_S_storm_tint='#[fg=magenta]'
 WEATHER_REVAMPED_S_fog_tint='#[fg=brightblack]'
 WEATHER_REVAMPED_S_render='jobs'
+WEATHER_REVAMPED_S_medium='weather temp icon condition_icon condition_tint color stale_color uv_color alert feels_like rain_chance'
+WEATHER_REVAMPED_S_compact='weather temp icon condition_icon condition_tint color stale_color uv_color alert'
+WEATHER_REVAMPED_S_breakpoints=''
 WEATHER_REVAMPED_S_interval='60'
 WEATHER_REVAMPED_S_fixed_width='off'
 WEATHER_REVAMPED_S_temp_width=''
@@ -132,6 +137,7 @@ WEATHER_REVAMPED_R_dew=''
 WEATHER_REVAMPED_R_dew_c=''
 WEATHER_REVAMPED_R_rain=''
 WEATHER_REVAMPED_TOKENS='feels_like wind humidity pressure_trend pressure precip rain_chance umbrella uv_color uv dew_point dew_comfort moon sunrise sunset forecast today_high today_low tomorrow_high tomorrow_low condition_icon condition_tint stale_color alert color icon temp weather'
+WEATHER_REVAMPED_PLACEHOLDERS='weather_feels_like=feels_like weather_wind=wind weather_humidity=humidity weather_pressure_trend=pressure_trend weather_pressure=pressure weather_precip=precip weather_rain_chance=rain_chance weather_umbrella=umbrella weather_uv_color=uv_color weather_uv=uv weather_dew_point=dew_point weather_dew_comfort=dew_comfort weather_moon=moon weather_sunrise=sunrise weather_sunset=sunset weather_forecast=forecast weather_today_high=today_high weather_today_low=today_low weather_tomorrow_high=tomorrow_high weather_tomorrow_low=tomorrow_low weather_condition_icon=condition_icon weather_condition_tint=condition_tint weather_stale_color=stale_color weather_alert=alert weather_color=color weather_icon=icon weather_temp=temp weather=weather'
 WEATHER_REVAMPED_KEPT='temp_C temp_F FeelsLikeC FeelsLikeF humidity pressure precipMM uvIndex windspeedKmph windspeedMiles winddir16Point value moon_phase sunrise sunset maxtempC maxtempF mintempC mintempF DewPointC DewPointF chanceofrain'
 WEATHER_REVAMPED_DEFAULT_POPUP_KEY='M-w'
 WEATHER_REVAMPED_DEFAULT_FETCH=15

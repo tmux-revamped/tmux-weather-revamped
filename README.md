@@ -137,6 +137,15 @@ wttr.in sends no alerts, so the alert line comes from an address of your own. Wi
 
 In the default `jobs` mode each placeholder is a status job that prints the stored reading at once. With `@weather_revamped_render` at `options`, one background process fetches and writes every placeholder into a tmux option per tick, so a status refresh starts no process.
 
+### Status width
+
+A narrow client keeps only the placeholders that carry the main figure, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@weather_revamped_medium` names; below the lower one, only those `@weather_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @weather_revamped_compact 'weather temp'
+```
+
 ### The command
 
 | Command | What it does |
@@ -192,6 +201,9 @@ Every tmux option is also an option of the command, such as `--units u`, and an 
 | Option | Default | What it sets |
 | :------- | :-------- | :------------- |
 | `@weather_revamped_render` | `jobs` | `options` makes each placeholder read a tmux option a background process fills |
+| `@weather_revamped_medium` | `weather temp icon condition_icon condition_tint color stale_color uv_color alert feels_like rain_chance` | Placeholders a client between the two breakpoints shows, `all` or `off` |
+| `@weather_revamped_compact` | `weather temp icon condition_icon condition_tint color stale_color uv_color alert` | Placeholders a client below the lower breakpoint shows, `all` or `off` |
+| `@revamped_breakpoints` | `120 200` | The two widths in columns, shared by the family, that pick the full, medium and compact forms; `off` keeps the full form |
 | `@weather_revamped_interval` | `60` | Seconds between two ticks of that process |
 
 ### Internal state

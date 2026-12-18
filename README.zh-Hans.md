@@ -137,6 +137,15 @@ wttr.in 不提供警报，所以警报行来自你自己指定的地址。把 `@
 
 在默认的 `jobs` 模式下，每个占位符是一个状态任务，立即输出已保存的读数。把 `@weather_revamped_render` 设为 `options` 后，由一个后台进程负责获取，并在每个周期把所有占位符写入 tmux 选项，状态栏刷新时不再启动任何进程。
 
+### 状态栏宽度
+
+较窄的客户端只保留表示主要数值的占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@weather_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@weather_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @weather_revamped_compact 'weather temp'
+```
+
 ### 命令
 
 | 命令 | 作用 |
@@ -192,6 +201,9 @@ wttr.in 不提供警报，所以警报行来自你自己指定的地址。把 `@
 | 选项 | 默认值 | 作用 |
 | :------- | :-------- | :------------- |
 | `@weather_revamped_render` | `jobs` | `options` 表示每个占位符读取由后台进程写入的 tmux 选项 |
+| `@weather_revamped_medium` | `weather temp icon condition_icon condition_tint color stale_color uv_color alert feels_like rain_chance` | 宽度在两个断点之间的客户端显示的占位符，或 `all`、`off` |
+| `@weather_revamped_compact` | `weather temp icon condition_icon condition_tint color stale_color uv_color alert` | 比较小的断点更窄的客户端显示的占位符，或 `all`、`off` |
+| `@revamped_breakpoints` | `120 200` | 选择完整、中等和紧凑形式的两个宽度（列数），整个家族共用；`off` 保持完整形式 |
 | `@weather_revamped_interval` | `60` | 该进程两个周期之间的秒数 |
 
 ### 内部状态

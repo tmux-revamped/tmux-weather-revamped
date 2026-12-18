@@ -91,6 +91,7 @@ loaded_with_status() {
 @test "keys - in options mode the status line reads options a daemon fills" {
   # Arrange
   setting render options
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{weather_temp} | #{weather_humidity} end'
 
   # Act
@@ -109,6 +110,7 @@ loaded_with_status() {
   local long
   long=$(awk 'BEGIN { for (i = 0; i < 16000; i++) { printf "a" } }')
   setting render options
+  tmux set-option -g @revamped_breakpoints off
   setting alert_auto "${long}"
   tmux set-option -g status-right '#{weather_temp} #{weather_humidity} #{weather_pressure} #{weather_uv} #{weather_feels_like} #{weather_moon} #{weather_sunrise} #{weather_sunset} #{weather_alert}'
 

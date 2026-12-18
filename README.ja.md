@@ -137,6 +137,15 @@ wttr.in は警報を返さないため、警報の行は自分で指定したア
 
 既定の `jobs` モードでは、各プレースホルダーが保存した値をすぐに出力するステータスジョブになります。`@weather_revamped_render` を `options` にすると、1 つのバックグラウンドプロセスが取得を行い、ティックごとにすべてのプレースホルダーを tmux オプションへ書き込むので、ステータスの更新でプロセスは起動しません。
 
+### ステータスの幅
+
+狭いクライアントは主な数値を表すプレースホルダーだけを残すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@weather_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@weather_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @weather_revamped_compact 'weather temp'
+```
+
 ### コマンド
 
 | コマンド | 内容 |
@@ -192,6 +201,9 @@ wttr.in は警報を返さないため、警報の行は自分で指定したア
 | オプション | 既定値 | 内容 |
 | :------- | :-------- | :------------- |
 | `@weather_revamped_render` | `jobs` | `options` にすると、各プレースホルダーはバックグラウンドプロセスが書き込む tmux オプションを読みます |
+| `@weather_revamped_medium` | `weather temp icon condition_icon condition_tint color stale_color uv_color alert feels_like rain_chance` | 2つのブレークポイントの間の幅のクライアントが表示するプレースホルダー。`all`または`off` |
+| `@weather_revamped_compact` | `weather temp icon condition_icon condition_tint color stale_color uv_color alert` | 小さい方のブレークポイントより狭いクライアントが表示するプレースホルダー。`all`または`off` |
+| `@revamped_breakpoints` | `120 200` | フル、ミディアム、コンパクトの形を選ぶ2つの幅(列数)。ファミリー共通。`off`はフルの形を保つ |
 | `@weather_revamped_interval` | `60` | そのプロセスのティックの間隔（秒） |
 
 ### 内部状態

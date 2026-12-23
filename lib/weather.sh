@@ -972,7 +972,7 @@ weather_revamped_renew() {
 
 weather_revamped_publish_forms() {
   case " ${WEATHER_REVAMPED_SHORT} " in
-  *" $1 "*) ;;
+  *" $1 "*) : ;;
   *) return 0 ;;
   esac
   for WEATHER_REVAMPED_FORM in medium compact; do

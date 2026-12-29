@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.1.0](https://github.com/tmux-revamped/tmux-weather-revamped/compare/v3.0.1...v3.1.0) (2026-12-29)
+
+### Bug Fixes
+
+* **ci:** keep node_modules out of coverage gate ([5d7bbbf](https://github.com/tmux-revamped/tmux-weather-revamped/commit/5d7bbbf1423fbee916f241bc1034feec58b0822d))
+* offer no file after a fish option's value ([ae8d955](https://github.com/tmux-revamped/tmux-weather-revamped/commit/ae8d955ac1a24b4da1e442e428d3e6a2390a3ad2))
+
+### Features
+
+* draw shorter weather forms on narrow clients ([0faf4fb](https://github.com/tmux-revamped/tmux-weather-revamped/commit/0faf4fb6a05cae5b8de988f30ff1aa32c93cdd23))
+* drop detail placeholders on narrow clients ([f37be98](https://github.com/tmux-revamped/tmux-weather-revamped/commit/f37be98e37daee73f2b453ef3e52821d6dbf207f))
+
 ## [3.0.1](https://github.com/tmux-revamped/tmux-weather-revamped/compare/v3.0.0...v3.0.1) (2026-12-01)
 
 ### Bug Fixes
